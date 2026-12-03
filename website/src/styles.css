@@ -83,7 +83,7 @@
   .hours .project-view > span { border-color: #5b2d1960; }
   .project-caption { @apply flex items-center justify-between gap-4; padding-top: 18px; }
   .project-caption h3 { font-size: 14px; font-weight: 600; letter-spacing: -.25px; }
-  .project-caption > span { @apply text-muted; font-size: 8px; letter-spacing: .03em; }
+  .project-caption > span { @apply text-muted; font-size: 10px; letter-spacing: .03em; }
   .about-section { @apply grid border-t border-line; padding: 90px 6%; grid-template-columns: 1fr 2fr; gap: 35px; }
   .section-label { @apply flex flex-col items-start text-muted; gap: 75px; font-size: 9px; letter-spacing: .1em; }
   .studio-symbol { @apply text-brand; font-size: 110px; line-height: 1; }
@@ -113,8 +113,8 @@
   .contact-section form { padding-top: 9px; }
   .form-intro { font-size: 13px; margin-bottom: 32px; }
   .form-row { @apply grid grid-cols-2 gap-5; }
-  .contact-section label { @apply block; font-size: 9px; margin-bottom: 9px; color: #ced4c4; }
-  .contact-section input, .contact-section textarea { @apply block w-full border-0 rounded-none bg-transparent text-inherit; border-bottom: 1px solid #68715f; padding: 10px 0 15px; font-size: 12px; margin-bottom: 28px; resize: vertical; }
+  .contact-section label { @apply block; font-size: 12px; margin-bottom: 9px; color: #ced4c4; }
+  .contact-section input, .contact-section textarea { @apply block w-full border-0 rounded-none bg-transparent text-inherit; border-bottom: 1px solid #68715f; padding: 10px 0 15px; font-size: 16px; margin-bottom: 28px; resize: vertical; }
   .contact-section :is(input,textarea)::placeholder { color: #929b89; }
   .contact-section button { @apply flex w-full items-center justify-between bg-accent text-dark rounded-full border-0; padding: 17px 22px; font-size: 11px; font-weight: 600; transition: background .2s; }
   .contact-section button:hover { background: #edf3da; } .contact-section button:disabled { opacity: .6; }
@@ -130,7 +130,7 @@
   .footer-bottom { @apply flex items-center justify-between border-t border-line text-muted; padding-top: 24px; font-size: 8px; letter-spacing: .06em; gap: 15px; }
   .template-modal { @apply border-0 p-0 bg-canvas text-ink; width: min(820px,calc(100vw - 40px)); max-height: calc(100dvh - 48px); border-radius: 16px; box-shadow: 0 40px 120px #171c2444; }
   .template-modal::backdrop { background: #1e251b8a; backdrop-filter: blur(7px); }
-  .modal-close { @apply absolute z-10 grid place-items-center border-0 rounded-full text-ink bg-white; top: 16px; right: 16px; width: 40px; height: 40px; box-shadow: 0 2px 12px #0001; }
+  .modal-close { @apply absolute z-10 grid place-items-center border-0 rounded-full text-ink bg-white; top: 16px; right: 16px; width: 44px; height: 44px; box-shadow: 0 2px 12px #0001; }
   .project-dialog .project-visual { height: 340px; }
   .project-dialog .project-view { display: none; }
   .project-dialog .project-number { max-width: calc(100% - 90px); }
@@ -175,7 +175,7 @@
     .project-visual { height: 390px; }
     .quiet-wordmark { font-size: 61px; } .outside-wordmark { font-size: 72px; }
     .project-number { font-size: 7px; left: 22px; }
-    .project-caption { gap: 10px; } .project-caption h3 { font-size: 13px; } .project-caption > span { font-size: 6px; }
+    .project-caption { align-items: flex-start; flex-direction: column; gap: 6px; } .project-caption h3 { font-size: 15px; } .project-caption > span { font-size: 10px; }
     .hours-caption { display: none; } .hours-poster { width: 66%; left: 18%; height: 80%; top: 10%; padding: 25px 15px; }
     .hours-poster > strong { font-size: 69px; } .hours-poster > small, .hours-poster > span { font-size: 6px; }
     .hours-poster strong span { font-size: 45px; }

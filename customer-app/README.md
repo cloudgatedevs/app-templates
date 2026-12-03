@@ -32,6 +32,6 @@ Photos are bundled locally as WebP, sourced from [Unsplash](https://unsplash.com
 
 - `forest.webp`: [source photo](https://images.unsplash.com/photo-1441974231531-c6227db76b6e).
 - `coffee.webp`: [source photo](https://images.unsplash.com/photo-1495474472287-4d71bcdd2085).
-- `books.webp`: [source photo](https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85).
+- `learning.webp`: [source photo](https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85).
 
 [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) is distributed under the SIL Open Font License included in `public/fonts/OFL.txt`.

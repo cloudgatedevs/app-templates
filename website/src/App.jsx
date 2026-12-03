@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CloudgateOwnerAccess, CloudgateOwnerBar, useCloudgateApp } from '@cloudgatedevs/cloudgate-app/react';
 import { cloudgate, configured } from './services/cloudgate';
 import { Modal, Reveal } from './components/Motion';
@@ -24,12 +24,22 @@ export function App() {
   const [menu, setMenu] = useState(false), [selected, setSelected] = useState(null);
   const [status, setStatus] = useState(''), [sending, setSending] = useState(false);
   const { profile } = useCloudgateApp();
-  useEffect(() => { const escape = event => { if (event.key === 'Escape') setMenu(false); }; document.addEventListener('keydown', escape); return () => document.removeEventListener('keydown', escape); }, []);
+  const menuToggle = useRef(null);
+  useEffect(() => {
+    const escape = event => {
+      if (event.key === 'Escape' && menu) {
+        setMenu(false);
+        menuToggle.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [menu]);
   if (/^\/backoffice\/?$/.test(location.pathname)) return <CloudgateOwnerAccess />;
   const submit = async event => {
     event.preventDefault(); setStatus('');
     const route = import.meta.env.VITE_CONTACT_ACTION;
-    if (!configured || !route || !/^\/[a-zA-Z0-9/_-]+$/.test(route)) { setStatus('This contact form is not connected yet. Please use the email link below.'); return; }
+    if (!configured || !route || !/^\/[a-zA-Z0-9/_-]+$/.test(route)) { setStatus('This contact form is not connected yet. Please contact us using the email link.'); return; }
     const values = Object.fromEntries(new FormData(event.currentTarget)); const form = event.currentTarget;
     setSending(true);
     try { await cloudgate.gateway.post(route, values); setStatus('Thank you. Your message has been sent.'); form.reset(); }
@@ -38,7 +48,7 @@ export function App() {
   };
   return <div className="studio-site">
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header"><a className="brand" href="#home" aria-label="Forma home">forma<span>®</span></a><span className="header-tagline">INDEPENDENT MINDS.<br/>DISTINCTIVE DESIGN.</span><button className="menu-toggle" aria-expanded={menu} aria-controls="site-navigation" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}<span>{menu ? '−' : '+'}</span></button><nav id="site-navigation" data-open={menu} aria-label="Main navigation">{[['work','Selected work'],['about','The studio'],['contact','Let’s talk']].map(([id,label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}{id === 'contact' && <Arrow diagonal/>}</a>)}</nav></header>
+    <header className="site-header"><a className="brand" href="#home" aria-label="Forma home">forma<span>®</span></a><span className="header-tagline">INDEPENDENT MINDS.<br/>DISTINCTIVE DESIGN.</span><button ref={menuToggle} className="menu-toggle" aria-expanded={menu} aria-controls="site-navigation" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}<span>{menu ? '−' : '+'}</span></button><nav id="site-navigation" data-open={menu} aria-label="Main navigation">{[['work','Selected work'],['about','The studio'],['contact','Let’s talk']].map(([id,label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}{id === 'contact' && <Arrow diagonal/>}</a>)}</nav></header>
     {!configured && <p className="preview-note text-ink/60">WEBSITE TEMPLATE <span>/</span> Sample studio & projects</p>}
     <main id="main" tabIndex={-1}>
       <section id="home" className="hero page-motion"><div className="hero-top"><p className="eyebrow"><span className="status-dot"/> SMALL STUDIO. BIG PICTURE.</p><span className="hero-location">Thoughtful by nature.<br/>Independent by design.</span></div><h1>Ideas with<br/>a point of <em>view.</em><span className="hero-asterisk" aria-hidden="true">✳</span></h1><div className="hero-bottom"><span className="hero-index">(01 — 03)</span><p>We shape brands and digital experiences<br/>with clarity, character and a little feeling.</p><a className="circle-link" href="#work" aria-label="Explore our work"><Arrow/></a></div></section>

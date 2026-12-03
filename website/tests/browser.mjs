@@ -46,6 +46,9 @@ try {
     assert.match(await page.textContent('body'), /offline|connection/i);
     await page.context().setOffline(false);
   } else {
+    await page.getByRole('button',{name:'Menu',exact:false}).click();
+    await page.getByRole('link',{name:'The studio',exact:true}).press('Escape');
+    assert.equal(await page.getByRole('button',{name:'Menu',exact:false}).evaluate(node => node === document.activeElement), true, 'Escape restores focus to the mobile menu toggle');
     await page.getByRole('button',{name:'Read about The quiet kind'}).click();
     assert.match(await page.locator('.project-detail').textContent(),/sample project/);
     assert.notEqual(await page.getByRole('dialog').evaluate(node => getComputedStyle(node).animationName), 'none');

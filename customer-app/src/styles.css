@@ -110,7 +110,7 @@
   .page-footer .wordmark { @apply text-ink; font-size: 25px; }
   .template-modal { @apply border-0 p-0 bg-canvas text-ink; width: min(580px,calc(100vw - 32px)); max-height: calc(100dvh - 48px); border-radius: 26px; box-shadow: 0 40px 120px #102b2244; }
   .template-modal::backdrop { background: #14291d80; backdrop-filter: blur(6px); }
-  .modal-close { @apply absolute z-10 grid place-items-center border-0 rounded-full text-ink bg-white; top: 16px; right: 16px; width: 38px; height: 38px; box-shadow: 0 2px 12px #0001; }
+  .modal-close { @apply absolute z-10 grid place-items-center border-0 rounded-full text-ink bg-white; top: 16px; right: 16px; width: 44px; height: 44px; box-shadow: 0 2px 12px #0001; }
   .modal-image { height: 230px; }
   .modal-image img { @apply w-full h-full object-cover; }
   .modal-body { padding: 30px 36px 35px; }
@@ -146,11 +146,11 @@
     .cards { grid-template-columns: 1fr; gap: 12px; }
     .experience { display: grid; grid-template-columns: 115px 1fr; gap: 17px; padding: 12px 0; border-radius: 0; border-bottom: 1px solid theme('colors.line'); }
     .card-art { aspect-ratio: auto; height: 135px; border-radius: 13px; }
-    .category-tag { font-size: 8px; top: 9px; left: 8px; padding: 5px 8px; }
+    .category-tag { font-size: 10px; top: 9px; left: 8px; padding: 5px 8px; }
     .card-open { width: 25px; height: 25px; font-size: 14px; bottom: 8px; right: 8px; }
     .card-copy { padding: 5px 0; } .card-copy h3 { font-size: 18px; letter-spacing: -.5px; line-height: 1.35; }
-    .card-copy .eyebrow { font-size: 8px; } .card-description { font-size: 11px; margin-top: 7px; }
-    .filters { gap: 6px; } .filters button { padding: 10px 15px; font-size: 11px; }
+    .card-copy .eyebrow { font-size: 10px; } .card-description { font-size: 12px; margin-top: 7px; }
+    .filters { gap: 6px; } .filters button { min-height: 44px; padding: 10px 13px; font-size: 12px; }
     .daily-note { flex-wrap: wrap; gap: 15px; padding: 25px; margin-top: 30px; }
     .note-symbol { font-size: 45px; } .daily-note h2 { font-size: 23px; } .daily-note .text-link { margin-left: 0; }
     .bottom-nav { bottom: calc(12px + env(safe-area-inset-bottom,0px)); } .bottom-nav a { min-width: 90px; padding: 12px 16px; }
