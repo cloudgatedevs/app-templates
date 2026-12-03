@@ -11,7 +11,7 @@ route remain available. Shops, LMS and dashboards need their own domain screens 
 
 # Cloudgate React Template
 
-A blank React app foundation composed with `@cloudgatedevs/cloudgate-client-react` 0.1.21. The SDK owns authentication,
+A blank React app foundation composed with `@cloudgatedevs/cloudgate-client-react` 0.3.0. The SDK owns authentication,
 native Cloudgate APIs and the shared back-office UI. Example page is the single workspace
 placeholder, with guidance to the **Developers** tools in the bottom bar. No workflow controller
 is needed for the shared features. The public home page is also a placeholder for your own content.
@@ -43,6 +43,15 @@ When building manually, configure the corresponding environment file before runn
 Both commands produce a static release; `npm run dev` starts the development server instead.
 
 ## Run
+
+For a local review without a tenant, run `npm run demo` and open
+`http://127.0.0.1:4180/backoffice`. This dedicated loopback server uses a demo identity
+and read-only sample data. Writes and live builder/agent actions are unavailable.
+The demo middleware and identity are loaded only by this command, never by normal
+dev or production builds. The server ignores local environment files.
+
+Tailwind CSS 3 is configured in `tailwind.config.js`, using the business SDK preset.
+Add utility classes in application components and custom styles in `src/index.css`.
 
 ```sh
 npm install

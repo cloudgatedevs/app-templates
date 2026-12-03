@@ -32,7 +32,9 @@ The lightweight browser checks also accept `PLAYWRIGHT_CHANNEL=chrome`. The busi
 checks accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` and have a focused smoke mode:
 `CLOUDGATE_TEST_FOCUSED=true node tests/backoffice.browser.mjs`.
 
-`npm run dev:sdk` uses the sibling `client-react` checkout for local SDK development.
+`npm run dev:sdk` uses the sibling `client-react` checkout for Business Workspace and
+`client-react-app` for Customer App and Website. All three templates use Tailwind CSS 3;
+each owns its Tailwind configuration, and only Business Workspace uses the business SDK preset.
 Normal dev/build use the installed npm package. Tests cover actual package artifacts,
 public/customer/owner access, login return, account linking, agents and builder launch.
 

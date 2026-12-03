@@ -18,6 +18,10 @@ try {
   for (const [size, width, height] of [['desktop',1440,1000],['mobile',390,844]]) {
     await page.setViewportSize({ width, height }); await page.goto(origin);
     await page.locator('h1').waitFor();
+    const layout = await page.locator(mobile ? '.quick-grid' : '.work-grid').evaluate(node => { const style = getComputedStyle(node); return { display: style.display, columns: style.gridTemplateColumns.split(' ').length }; });
+    assert.equal(layout.display, 'grid', `${size}: Tailwind component layout is applied`);
+    assert.equal(layout.columns, size === 'mobile' ? 1 : mobile ? 3 : 2, `${size}: responsive grid columns`);
+    assert.equal(await page.locator('.preview-note').evaluate(node => getComputedStyle(node).color), mobile ? 'rgba(34, 60, 53, 0.6)' : 'rgba(41, 40, 36, 0.6)', 'Tailwind theme utility is emitted from JSX');
     assert.equal(await page.locator('[aria-label="Website owner tools"]').count(),0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${size}: no horizontal overflow`);
     await page.screenshot({path:`preview-${size}.png`});
