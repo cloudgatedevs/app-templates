@@ -16,4 +16,21 @@ Visitors see the public app with no Cloudgate toolbar. Owners navigate to `/back
 
 App pages and design live in `src/App.jsx` and `src/styles.css`. Tailwind CSS 3 supplies the utility classes and component styles; customize theme tokens in `tailwind.config.js`. This template owns its visual design and does not inherit the business SDK theme. Cloudgate integration lives in `src/services/cloudgate.js`. Keep the owner entry route and `CloudgateOwnerBar` when changing navigation. Templates are starting points: they do not provision commerce, courses or other business workflows.
 
-Release prerequisite: publish `@cloudgatedevs/cloudgate-app@0.2.0` before running a fresh registry install or exposing this template in the live catalog. Locally, use the packed SDK artifact or `dev:sdk`. Browser checks can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`.
+The template installs the published `@cloudgatedevs/cloudgate-app@^0.2.0` from npm. Browser checks can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`.
+
+## Design and motion
+
+The starter includes a complete example visual identity, responsive layouts, local photography and a self-hosted Manrope variable font. Colors and font families are configured in `tailwind.config.js`; component styling lives in `src/styles.css`. Replace the sample content and images for your app.
+
+`src/components/Motion.jsx` provides scroll reveals and accessible native dialogs. `src/motion.css` defines page entry, staggered cards, dialog entry/exit and backdrop animation. The motion uses CSS and the browser without an extra animation package. Reduced-motion preferences disable transitions. Dialogs support Escape, outside click, keyboard focus containment, focus return and background scroll locking.
+
+The Website includes a responsive header, portfolio, case-study dialogs, studio/services, process, contact and footer sections. Sections reveal as they enter the viewport. The contact form only sends when a valid `VITE_CONTACT_ACTION` and Cloudgate connection are configured.
+
+### Included assets
+
+Photos are bundled locally as WebP, sourced from [Unsplash](https://unsplash.com/license). No external image requests are needed at runtime. Source image identifiers:
+
+- `interior.webp`: [source photo](https://images.unsplash.com/photo-1600210492486-724fe5c67fb0).
+- `coast.webp`: [source photo](https://images.unsplash.com/photo-1518837695005-2083093ee35b).
+
+[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) is distributed under the SIL Open Font License included in `public/fonts/OFL.txt`.

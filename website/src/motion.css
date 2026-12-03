@@ -1,0 +1,23 @@
+/* Small, template-owned motion primitives. No animation runtime dependency. */
+@keyframes template-page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes template-modal-in { from { opacity: 0; transform: translateY(22px) scale(.975); } to { opacity: 1; transform: none; } }
+@keyframes template-modal-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(12px) scale(.985); } }
+@keyframes template-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes template-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .page-motion { animation: template-page-in .5s cubic-bezier(.2,.7,.2,1) both; }
+  .reveal { transition: opacity .65s, transform .65s cubic-bezier(.2,.7,.2,1); }
+  .reveal[data-reveal=pending] { opacity: 0; transform: translateY(22px); }
+  .reveal[data-reveal=visible], .reveal:focus-within { opacity: 1; transform: none; }
+  .experience { animation: template-page-in .45s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--item-index,0) * 65ms); }
+  .template-modal[open] { animation: template-modal-in .36s cubic-bezier(.2,.7,.2,1) both; }
+  .template-modal[open]::backdrop { animation: template-backdrop-in .3s both; }
+  .template-modal[data-closing=true] { animation: template-modal-out .2s ease-in both; }
+  .template-modal[data-closing=true]::backdrop { animation: template-backdrop-out .2s both; }
+  .form-status { animation: template-page-in .25s both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .customer-app *, .studio-site *, .template-modal, .template-modal::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal[data-reveal=pending] { opacity: 1; transform: none; }
+}

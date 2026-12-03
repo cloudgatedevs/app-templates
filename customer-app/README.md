@@ -16,4 +16,22 @@ Visitors see the public app with no Cloudgate toolbar. Owners navigate to `/back
 
 App pages and design live in `src/App.jsx` and `src/styles.css`. Tailwind CSS 3 supplies the utility classes and component styles; customize theme tokens in `tailwind.config.js`. This template owns its visual design and does not inherit the business SDK theme. Cloudgate integration lives in `src/services/cloudgate.js`. Keep the owner entry route and `CloudgateOwnerBar` when changing navigation. Templates are starting points: they do not provision commerce, courses or other business workflows.
 
-Release prerequisite: publish `@cloudgatedevs/cloudgate-app@0.2.0` before running a fresh registry install or exposing this template in the live catalog. Locally, use the packed SDK artifact or `dev:sdk`. Browser checks can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`.
+The template installs the published `@cloudgatedevs/cloudgate-app@^0.2.0` from npm. Browser checks can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`.
+
+## Design and motion
+
+The starter includes a complete example visual identity, responsive layouts, local photography and a self-hosted Manrope variable font. Colors and font families are configured in `tailwind.config.js`; component styling lives in `src/styles.css`. Replace the sample content and images for your app.
+
+`src/components/Motion.jsx` provides scroll reveals and accessible native dialogs. `src/motion.css` defines page entry, staggered cards, dialog entry/exit and backdrop animation. The motion uses CSS and the browser without an extra animation package. Reduced-motion preferences disable transitions. Dialogs support Escape, outside click, keyboard focus containment, focus return and background scroll locking.
+
+Home, Explore and You are independent screens with animated page entry. Category filters update the collection; story cards open detailed dialogs. The PWA keeps its existing offline fallback, and owner controls remain separate from public navigation.
+
+### Included assets
+
+Photos are bundled locally as WebP, sourced from [Unsplash](https://unsplash.com/license). No external image requests are needed at runtime. Source image identifiers:
+
+- `forest.webp`: [source photo](https://images.unsplash.com/photo-1441974231531-c6227db76b6e).
+- `coffee.webp`: [source photo](https://images.unsplash.com/photo-1495474472287-4d71bcdd2085).
+- `books.webp`: [source photo](https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85).
+
+[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) is distributed under the SIL Open Font License included in `public/fonts/OFL.txt`.

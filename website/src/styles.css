@@ -2,531 +2,202 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Template-owned design. Shared layouts use Tailwind utilities; artwork stays custom. */
+@font-face { font-family: Manrope; src: url('/fonts/Manrope-variable.ttf') format('truetype'); font-weight: 200 800; font-style: normal; font-display: swap; }
 @layer base {
-  :root {
-    @apply text-ink bg-canvas;
-    font-family: ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-  }
-  * {
-    @apply box-border;
-  }
-  body {
-    @apply m-0;
-  }
-  a {
-    @apply text-inherit no-underline;
-  }
-  button,input,textarea {
-    font: inherit;
-  }
-  button {
-    @apply cursor-pointer;
-  }
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 30px;
-  }
-  body {
-    line-height: normal;
-  }
-  p {
-    margin: 1em 0;
-  }
-  h2 {
-    font-size: 1.5em;
-    font-weight: 700;
-    margin: .83em 0;
-  }
-  h3 {
-    font-size: 1.17em;
-    font-weight: 700;
-    margin: 1em 0;
-  }
-  dialog {
-    margin: auto;
-  }
+  :root { @apply bg-canvas text-ink font-sans; font-synthesis: none; text-rendering: optimizeLegibility; }
+  body { @apply m-0; }
+  button, input, textarea { font: inherit; }
+  button { @apply cursor-pointer; }
+  dialog { margin: auto; }
+  html { scroll-behavior: smooth; scroll-padding-top: 30px; }
+  ::selection { @apply bg-accent text-ink; }
 }
-
 @layer components {
-  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible {
-    outline: 3px solid theme('colors.brand');
-    outline-offset: 5px;
-  }
-  .skip-link {
-    @apply fixed bg-white;
-    top: -60px;
-    padding: 12px;
-    z-index: 300;
-  }
-  .skip-link:focus {
-    top: 5px;
-  }
-  .studio-site {
-    @apply m-auto;
-    max-width: 1440px;
-  }
-  .site-header {
-    @apply flex items-center justify-between;
-    padding: 36px 6%;
-    border-bottom: 1px solid #dedcd2;
-  }
-  .brand {
-    @apply font-bold leading-none;
-    font-size: 35px;
-    letter-spacing: -2px;
-  }
-  .brand span {
-    font-size: 12px;
-    vertical-align: top;
-    margin-left: 3px;
-    letter-spacing: 0;
-  }
-  .site-header nav {
-    @apply flex;
-    gap: 38px;
-    font-size: 12px;
-  }
-  .site-header nav a:last-child {
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 5px;
-  }
-  .menu-toggle {
-    @apply hidden;
-  }
-  .preview-note {
-    font-size: 10px;
-    color: #89857b;
-    margin: 12px 6% 0;
-  }
-  .hero {
-    padding: 38px 6% 60px;
-  }
-  .hero-top {
-    @apply flex justify-between items-start;
-  }
-  .eyebrow {
-    font-size: 9px;
-    letter-spacing: .14em;
-    font-weight: 650;
-  }
-  .status-dot {
-    @apply inline-block rounded-full;
-    width: 7px;
-    height: 7px;
-    background: #8d9c70;
-    margin-right: 7px;
-  }
-  .hero-location {
-    font-size: 10px;
-    line-height: 1.6;
-    color: #77756d;
-  }
-  h1 {
-    @apply font-medium relative;
-    font-size: clamp(70px,10.5vw,145px);
-    line-height: .98;
-    letter-spacing: -.065em;
-    margin: 52px 0 36px;
-  }
-  h1 span {
-    @apply italic font-normal;
-    font-family: Georgia,serif;
-  }
-  h1 sup {
-    @apply relative;
-    font-family: Georgia,serif;
-    font-size: 80px;
-    color: #b1b797;
-    margin-left: 35px;
-    vertical-align: top;
-    top: -45px;
-  }
-  .hero-bottom {
-    @apply flex justify-between items-center;
-  }
-  .hero-bottom p {
-    font-size: 14px;
-    line-height: 1.7;
-    color: #757269;
-  }
-  .circle-link {
-    @apply rounded-full grid place-items-center;
-    width: 56px;
-    height: 56px;
-    border: 1px solid #a6a297;
-    font-size: 24px;
-  }
-  .work-section {
-    padding: 40px 6% 80px;
-  }
-  .section-header {
-    @apply flex justify-between items-center;
-    margin-bottom: 28px;
-    border-top: 1px solid #d9d6cb;
-    padding-top: 24px;
-  }
-  .section-header h2 {
-    @apply font-medium;
-    font-size: 15px;
-  }
-  .section-header h2 span {
-    font-size: 10px;
-    color: #969184;
-    margin-left: 4px;
-  }
-  .section-header p {
-    font-size: 11px;
-    color: #898476;
-  }
-  .work-grid {
-    @apply grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
-  .project:last-child {
-    grid-column: 1 / -1;
-  }
-  .project-art {
-    @apply block relative w-full border-0 text-left overflow-hidden isolate;
-    height: 380px;
-    padding: 24px;
-  }
-  .quiet {
-    background: #d9dacb;
-    color: #58604d;
-  }
-  .outside {
-    background: #b45c3e;
-    color: #f7dfab;
-  }
-  .hours {
-    background: #e7c54f;
-    color: #4e472b;
-  }
-  .project-number {
-    @apply absolute;
-    top: 24px;
-    left: 24px;
-    font-size: 8px;
-    letter-spacing: .16em;
-  }
-  .art-mark {
-    @apply absolute leading-none;
-    font-family: Georgia,serif;
-    font-size: 300px;
-    letter-spacing: -30px;
-    left: 50%;
-    top: 46%;
-    transform: translate(-50%,-50%);
-  }
-  .quiet .art-mark {
-    @apply italic;
-    font-size: 340px;
-    transform: translate(-50%,-50%) rotate(-8deg);
-    text-shadow: 15px 16px 0 #bdc1ac;
-  }
-  .outside .art-mark {
-    @apply italic font-bold;
-    transform: translate(-55%,-50%) rotate(-20deg);
-  }
-  .outside::after {
-    @apply absolute rounded-full;
-    content: '';
-    width: 140px;
-    height: 140px;
-    right: -25px;
-    bottom: -25px;
-    border: 1px solid #e2a578;
-    z-index: -1;
-  }
-  .hours .art-mark {
-    font-size: 430px;
-    transform: translate(-50%,-50%) rotate(15deg);
-  }
-  .hours::before,.hours::after {
-    @apply absolute rounded-full;
-    content: '';
-    width: 32%;
-    height: 120%;
-    border: 1px solid #ad9843;
-    top: -10%;
-    transform: rotate(-25deg);
-  }
-  .hours::before {
-    left: 5%;
-  }
-  .hours::after {
-    right: 5%;
-  }
-  .art-tag {
-    @apply absolute;
-    bottom: 24px;
-    left: 24px;
-    font-size: 12px;
-    letter-spacing: -.2px;
-  }
-  .art-arrow {
-    @apply absolute;
-    right: 24px;
-    bottom: 20px;
-    font-size: 25px;
-  }
-  .project-caption {
-    @apply flex justify-between items-center;
-    padding-top: 15px;
-  }
-  .project-caption h3 {
-    @apply font-medium m-0;
-    font-size: 15px;
-  }
-  .project-caption span {
-    font-size: 8px;
-    letter-spacing: .1em;
-    color: #827b6c;
-  }
-  .project-detail {
-    font-size: 13px;
-    line-height: 1.7;
-    max-width: 450px;
-    color: #6c685e;
-  }
-  .about-section {
-    @apply grid;
-    padding: 80px 6%;
-    grid-template-columns: 1fr 2fr;
-    border-top: 1px solid #d9d6cb;
-    gap: 32px;
-  }
-  .about-section h2 {
-    font-size: clamp(38px,5vw,65px);
-    font-weight: 450;
-    letter-spacing: -2.8px;
-    line-height: 1.1;
-    margin: 0 0 28px;
-  }
-  .about-section h2 em {
-    @apply font-normal;
-    font-family: Georgia,serif;
-  }
-  .about-section div>p {
-    max-width: 480px;
-    line-height: 1.9;
-    font-size: 14px;
-    color: #777166;
-  }
-  .services {
-    @apply flex flex-wrap;
-    gap: 8px;
-    margin-top: 28px;
-  }
-  .services span {
-    padding: 9px 14px;
-    border: 1px solid #d3cec1;
-    border-radius: 24px;
-    font-size: 10px;
-  }
-  .contact-section {
-    @apply grid;
-    background: #2e352e;
-    color: #eee9db;
-    padding: 75px 6%;
-    grid-template-columns: 1fr 1fr;
-    gap: 70px;
-  }
-  .contact-section h2 {
-    font-size: clamp(40px,5vw,70px);
-    font-weight: 450;
-    letter-spacing: -3px;
-    line-height: 1.1;
-    margin: 25px 0;
-  }
-  .email-link {
-    @apply inline-block;
-    font-size: 17px;
-    border-bottom: 1px solid #a7b19b;
-    padding-bottom: 8px;
-  }
-  .contact-note {
-    font-size: 12px;
-    color: #a6ac9f;
-    max-width: 260px;
-    line-height: 1.8;
-    margin-top: 25px;
-  }
-  .contact-section form {
-    padding-top: 15px;
-  }
-  .contact-section label {
-    @apply block;
-    font-size: 10px;
-    color: #c3c5b7;
-    margin-bottom: 5px;
-  }
-  .contact-section input,.contact-section textarea {
-    @apply block w-full bg-transparent border-0 text-inherit rounded-none;
-    border-bottom: 1px solid #6a7263;
-    padding: 8px 0;
-    font-size: 16px;
-    margin-bottom: 24px;
-    resize: vertical;
-  }
-  .contact-section button {
-    @apply flex items-center justify-between w-full border-0 bg-transparent text-inherit;
-    padding: 15px 0;
-    border-bottom: 1px solid #b8c2a6;
-    font-size: 12px;
-  }
-  .contact-section button:disabled {
-    opacity: .6;
-  }
-  .contact-section [role=status] {
-    font-size: 12px;
-    line-height: 1.7;
-  }
-  .site-footer {
-    @apply flex items-center justify-between;
-    padding: 38px 6%;
-    gap: 25px;
-  }
-  .site-footer .brand {
-    font-size: 28px;
-  }
-  .site-footer>span,.site-footer>a:last-child {
-    font-size: 10px;
-    color: #777166;
-  }
-  @media (max-width:700px) {
-    .site-header {
-      @apply relative;
-      padding: 25px 7%;
-    }
-    .brand {
-      font-size: 32px;
-    }
-    .menu-toggle {
-      @apply block border-0 bg-transparent text-inherit;
-      font-size: 12px;
-    }
-    .site-header nav {
-      @apply hidden absolute flex-col;
-      top: 80px;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      padding: 25px 7%;
-      gap: 25px;
-      background: #f5f3ec;
-      border-bottom: 1px solid #d9d6cb;
-    }
-    .site-header nav[data-open=true] {
-      @apply flex;
-    }
-    .preview-note {
-      margin-left: 7%;
-      font-size: 9px;
-    }
-    .hero {
-      padding: 30px 7% 40px;
-    }
-    .hero-location {
-      @apply hidden;
-    }
-    h1 {
-      font-size: 73px;
-      letter-spacing: -5px;
-      margin: 45px 0 25px;
-    }
-    h1 sup {
-      font-size: 40px;
-      top: -16px;
-      margin-left: 12px;
-    }
-    .hero-bottom p {
-      font-size: 12px;
-      max-width: 220px;
-    }
-    .circle-link {
-      width: 43px;
-      height: 43px;
-    }
-    .work-section {
-      padding: 18px 7% 50px;
-    }
-    .section-header p {
-      @apply hidden;
-    }
-    .section-header {
-      margin-bottom: 22px;
-      padding-top: 16px;
-    }
-    .work-grid {
-      grid-template-columns: 1fr;
-      gap: 28px;
-    }
-    .project:last-child {
-      grid-column: auto;
-    }
-    .project-art {
-      height: 330px;
-    }
-    .art-mark {
-      font-size: 270px;
-    }
-    .quiet .art-mark {
-      font-size: 300px;
-    }
-    .hours .art-mark {
-      font-size: 330px;
-    }
-    .project-caption span {
-      font-size: 7px;
-    }
-    .about-section {
-      padding: 50px 7%;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .about-section h2 {
-      font-size: 43px;
-      letter-spacing: -2px;
-    }
-    .about-section div>p {
-      font-size: 13px;
-    }
-    .contact-section {
-      padding: 50px 7%;
-      grid-template-columns: 1fr;
-      gap: 25px;
-    }
-    .contact-section h2 {
-      font-size: 50px;
-      letter-spacing: -2px;
-    }
-    .site-footer {
-      @apply flex-wrap;
-      padding: 28px 7%;
-      gap: 20px;
-    }
-    .site-footer>span {
-      @apply w-full;
-      order: 3;
-      font-size: 9px;
-    }
-  }
-  @media (prefers-reduced-motion:reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-  }
-  @media (prefers-reduced-motion:no-preference) {
-    .art-mark {
-      transition: transform .35s;
-    }
-    .project-art:hover .art-mark {
-      transform: translate(-50%,-50%) rotate(0deg) scale(1.04);
-    }
+  .studio-site { @apply mx-auto; max-width: 1600px; }
+  .studio-site :is(a,button,input,textarea):focus-visible { outline: 2px solid theme('colors.brand'); outline-offset: 5px; }
+  .studio-site a { @apply no-underline text-inherit; }
+  .studio-site #main { outline: none; }
+  .studio-site .skip-link { @apply fixed z-[300] bg-white p-3; top: -100px; }
+  .studio-site .skip-link:focus { top: 8px; }
+  .site-header { @apply flex items-center justify-between border-b border-line; margin: 0 6%; height: 115px; }
+  .brand { @apply inline-flex font-extrabold leading-none; font-size: 43px; letter-spacing: -3px; }
+  .brand span { font-size: 12px; margin: 5px 0 0 5px; letter-spacing: 0; }
+  .header-tagline { @apply text-muted; font-size: 8px; line-height: 1.8; letter-spacing: .12em; margin-left: auto; margin-right: 12%; }
+  .site-header nav { @apply flex items-center gap-9; font-size: 11px; font-weight: 500; }
+  .site-header nav a { @apply inline-flex items-center gap-5; padding: 12px 0; }
+  .site-header nav a:last-child { @apply rounded-full border border-ink; padding: 12px 20px; }
+  .site-header nav a:last-child svg { width: 15px; }
+  .site-header nav a:hover { @apply text-brand; }
+  .menu-toggle { display: none; }
+  .preview-note { margin: 16px 6% 0; font-size: 8px; letter-spacing: .06em; }
+  .preview-note span { margin: 0 9px; }
+  .hero { padding: 38px 6% 58px; }
+  .hero-top { @apply flex items-start justify-between; }
+  .studio-site .eyebrow { font-size: 9px; font-weight: 600; letter-spacing: .12em; line-height: 1.8; }
+  .status-dot { @apply inline-block rounded-full bg-brand; width: 6px; height: 6px; margin-right: 8px; vertical-align: middle; }
+  .hero-location { @apply text-muted; font-size: 10px; line-height: 1.7; }
+  .hero h1 { @apply relative font-medium; width: fit-content; font-size: clamp(70px, 10vw, 148px); line-height: 1.02; letter-spacing: -.05em; word-spacing: .025em; margin: 40px 0 35px; }
+  .studio-site em { @apply font-serif font-normal; }
+  .hero h1 em { letter-spacing: -.04em; }
+  .hero-asterisk { @apply absolute text-brand font-normal; font-size: .6em; top: 6%; right: -21%; line-height: 1; }
+  .hero-bottom { @apply flex items-center gap-12; padding-top: 16px; }
+  .hero-index { @apply text-muted; font-size: 9px; letter-spacing: .08em; }
+  .hero-bottom p { @apply text-muted; font-size: 12px; line-height: 1.85; }
+  .circle-link { @apply grid place-items-center rounded-full border border-ink ml-auto; width: 52px; height: 52px; transition: background .2s, color .2s; }
+  .circle-link svg { transform: rotate(90deg); }
+  .circle-link:hover { @apply bg-ink text-canvas; }
+  .work-section { padding: 25px 6% 90px; }
+  .section-header { @apply flex items-center justify-between border-t border-line; padding: 23px 0 27px; }
+  .section-header h2 { font-size: 13px; font-weight: 600; }
+  .section-header h2 span { @apply text-muted font-normal; font-size: 9px; margin-left: 7px; }
+  .section-header p { @apply text-muted; font-size: 10px; }
+  .work-grid { @apply grid grid-cols-2; gap: 45px 28px; }
+  .project:last-child { grid-column: 1 / -1; }
+  .project-art { @apply block w-full p-0 border-0 text-left text-inherit bg-transparent; }
+  .project-visual { @apply relative overflow-hidden isolate; height: 440px; }
+  .project-visual > img { @apply absolute inset-0 w-full h-full object-cover; transition: transform .85s cubic-bezier(.2,.7,.2,1); }
+  .project-art:hover .project-visual > img { transform: scale(1.04); }
+  .quiet::after, .outside::after { @apply absolute inset-0; content: ''; background: linear-gradient(180deg,#17231635,#17231608 55%,#17231670); z-index: -1; }
+  .quiet > img, .outside > img { z-index: -2; }
+  .quiet { color: white; background: #7b796a; }
+  .quiet > img { object-position: 55% 50%; filter: brightness(.82); }
+  .project-number { @apply absolute; top: 23px; left: 25px; font-size: 8px; letter-spacing: .12em; }
+  .quiet-wordmark { @apply absolute font-medium; top: 25%; left: 9%; font-size: clamp(40px,5vw,67px); line-height: 1.05; letter-spacing: -.05em; }
+  .quiet-wordmark em { font-size: 1.1em; }
+  .outside { background: #abc4c8; color: #fff; }
+  .outside-wordmark { @apply absolute text-center; left: 0; right: 0; top: 22%; font-size: clamp(48px,5.5vw,76px); line-height: .95; letter-spacing: -.07em; }
+  .outside-wordmark em { font-size: 1.1em; }
+  .outside-wordmark small { @apply block; margin-top: 23px; font-size: 8px; letter-spacing: .2em; }
+  .project-view { @apply absolute flex items-center justify-between; bottom: 22px; left: 25px; right: 25px; font-size: 10px; }
+  .project-view > span { @apply grid place-items-center rounded-full; width: 36px; height: 36px; border: 1px solid #ffffff80; transition: background .25s, transform .25s; }
+  .project-art:hover .project-view > span { transform: rotate(45deg); background: #ffffff20; }
+  .hours { background: #e7a768; color: #5b2d19; height: 460px; }
+  .hours::before { @apply absolute; content: ''; width: 75%; height: 200%; top: -70%; left: -30%; background: #edbe86; transform: rotate(-30deg); }
+  .hours-caption { @apply absolute; left: 7%; top: 34%; font-size: clamp(19px,2.3vw,34px); line-height: 1.25; font-weight: 500; letter-spacing: -.05em; }
+  .hours-poster { @apply absolute flex flex-col justify-between text-center; left: 50%; top: 8%; width: 34%; height: 89%; padding: 27px 20px; background: #f7e7b8; transform: rotate(8deg); box-shadow: 16px 20px 30px #6e391829; transition: transform .6s; }
+  .project-art:hover .hours-poster { transform: rotate(3deg) translateY(-4px); }
+  .hours-poster > small { font-size: 7px; letter-spacing: .08em; }
+  .hours-poster > strong { font-family: Georgia,serif; font-size: 75px; line-height: .8; font-weight: 400; letter-spacing: -.055em; }
+  .hours-poster strong span { @apply block; font-size: 60px; margin-top: 18px; }
+  .hours-poster > span { font-size: 7px; letter-spacing: .06em; }
+  .hours .project-view > span { border-color: #5b2d1960; }
+  .project-caption { @apply flex items-center justify-between gap-4; padding-top: 18px; }
+  .project-caption h3 { font-size: 14px; font-weight: 600; letter-spacing: -.25px; }
+  .project-caption > span { @apply text-muted; font-size: 8px; letter-spacing: .03em; }
+  .about-section { @apply grid border-t border-line; padding: 90px 6%; grid-template-columns: 1fr 2fr; gap: 35px; }
+  .section-label { @apply flex flex-col items-start text-muted; gap: 75px; font-size: 9px; letter-spacing: .1em; }
+  .studio-symbol { @apply text-brand; font-size: 110px; line-height: 1; }
+  .about-section h2, .approach-section h2 { font-size: clamp(40px,5vw,66px); font-weight: 500; line-height: 1.12; letter-spacing: -.055em; }
+  .about-copy { @apply grid grid-cols-2 gap-7; margin-top: 38px; }
+  .about-copy p { @apply text-muted; font-size: 12px; line-height: 1.9; }
+  .services { margin-top: 38px; }
+  .services > div { @apply flex items-center border-t border-line; padding: 21px 0; gap: 28px; }
+  .services > div > span { @apply text-muted; font-size: 9px; }
+  .services h3 { font-size: 16px; letter-spacing: -.4px; }
+  .services svg { @apply ml-auto; width: 16px; }
+  .approach-section { @apply border-t border-line; padding: 70px 6% 85px; }
+  .approach-section h2 { margin-top: 24px; font-size: clamp(35px,4vw,52px); }
+  .approach-grid { @apply grid grid-cols-3 gap-10; margin-top: 48px; }
+  .approach-grid > div { @apply border-t border-line; padding-top: 24px; }
+  .approach-grid span { @apply text-brand; font-size: 11px; }
+  .approach-grid h3 { font-size: 19px; font-weight: 500; letter-spacing: -.5px; margin: 20px 0 12px; }
+  .approach-grid p { @apply text-muted; max-width: 285px; font-size: 12px; line-height: 1.9; }
+  .contact-section { @apply grid bg-dark text-canvas; grid-template-columns: 1fr 1fr; gap: 9%; padding: 75px 6%; }
+  .contact-section .eyebrow { color: #c9cebd; font-size: 8px; }
+  .contact-section .status-dot { @apply bg-accent; }
+  .contact-section h2 { font-size: clamp(42px,5.5vw,75px); font-weight: 500; line-height: 1.1; letter-spacing: -.055em; margin: 28px 0 32px; }
+  .contact-section h2 em { @apply text-accent; }
+  .email-link { @apply inline-flex items-center gap-8 border-b; border-color: #727869; font-size: 14px; padding-bottom: 10px; }
+  .email-link svg { width: 16px; }
+  .contact-note { color: #a5ad9e; font-size: 11px; line-height: 1.9; margin-top: 25px; }
+  .contact-section form { padding-top: 9px; }
+  .form-intro { font-size: 13px; margin-bottom: 32px; }
+  .form-row { @apply grid grid-cols-2 gap-5; }
+  .contact-section label { @apply block; font-size: 9px; margin-bottom: 9px; color: #ced4c4; }
+  .contact-section input, .contact-section textarea { @apply block w-full border-0 rounded-none bg-transparent text-inherit; border-bottom: 1px solid #68715f; padding: 10px 0 15px; font-size: 12px; margin-bottom: 28px; resize: vertical; }
+  .contact-section :is(input,textarea)::placeholder { color: #929b89; }
+  .contact-section button { @apply flex w-full items-center justify-between bg-accent text-dark rounded-full border-0; padding: 17px 22px; font-size: 11px; font-weight: 600; transition: background .2s; }
+  .contact-section button:hover { background: #edf3da; } .contact-section button:disabled { opacity: .6; }
+  .contact-section button svg { width: 17px; }
+  .form-status { font-size: 12px; line-height: 1.8; margin-top: 18px; }
+  .site-footer { padding: 50px 6% 30px; }
+  .footer-top { @apply flex items-center justify-between; margin-bottom: 45px; }
+  .footer-top .brand { font-size: 80px; letter-spacing: -6px; }
+  .footer-top .brand span { margin-top: 12px; font-size: 17px; }
+  .footer-top p { @apply text-muted; font-size: 11px; line-height: 1.8; margin-right: auto; margin-left: 8%; }
+  .back-top { @apply inline-flex items-center gap-6; font-size: 10px; }
+  .back-top svg { width: 16px; }
+  .footer-bottom { @apply flex items-center justify-between border-t border-line text-muted; padding-top: 24px; font-size: 8px; letter-spacing: .06em; gap: 15px; }
+  .template-modal { @apply border-0 p-0 bg-canvas text-ink; width: min(820px,calc(100vw - 40px)); max-height: calc(100dvh - 48px); border-radius: 16px; box-shadow: 0 40px 120px #171c2444; }
+  .template-modal::backdrop { background: #1e251b8a; backdrop-filter: blur(7px); }
+  .modal-close { @apply absolute z-10 grid place-items-center border-0 rounded-full text-ink bg-white; top: 16px; right: 16px; width: 40px; height: 40px; box-shadow: 0 2px 12px #0001; }
+  .project-dialog .project-visual { height: 340px; }
+  .project-dialog .project-view { display: none; }
+  .project-dialog .project-number { max-width: calc(100% - 90px); }
+  .project-dialog .hours-poster > strong { font-size: 57px; }
+  .project-dialog .hours-poster strong span { font-size: 40px; }
+  .project-body { padding: 35px 45px; }
+  .project-body h2 { font-size: 42px; letter-spacing: -1.7px; line-height: 1.15; margin: 15px 0; }
+  .project-lead { font-size: 16px; line-height: 1.7; }
+  .project-detail { @apply text-muted; font-size: 13px; line-height: 1.9; margin-top: 15px; }
+  .project-services { @apply flex border-t border-line; margin-top: 25px; padding-top: 22px; gap: 40px; }
+  .project-services > span { @apply text-muted; font-size: 9px; padding-top: 3px; }
+  .project-services > div { @apply flex flex-wrap gap-2; }
+  .project-services > div > span { @apply rounded-full border border-line; padding: 7px 12px; font-size: 10px; }
+  .project-cta { @apply flex items-center justify-between border-t border-line; margin-top: 25px; padding-top: 22px; font-size: 12px; }
+  @media (max-width: 950px) {
+    .header-tagline { display: none; } .hero-asterisk { right: -17%; }
+    .project-visual { height: 360px; } .hours { height: 400px; }
+    .hours-poster { width: 42%; left: 49%; } .hours-poster > strong { font-size: 64px; }
+    .about-copy { grid-template-columns: 1fr; gap: 15px; } .form-row { grid-template-columns: 1fr; gap: 0; }
+  }
+  @media (max-width: 700px) {
+    .site-header { height: 87px; position: relative; }
+    .brand { font-size: 37px; } .brand span { font-size: 10px; }
+    .menu-toggle { @apply flex items-center gap-4 bg-transparent border-0 text-ink; font-size: 11px; padding: 12px 0 12px 12px; }
+    .menu-toggle > span { font-size: 20px; }
+    .site-header nav { @apply absolute flex-col items-stretch bg-canvas; left: -6vw; right: -6vw; top: 86px; z-index: 30; padding: 18px 7% 27px; gap: 10px; border-bottom: 1px solid theme('colors.line'); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .22s, transform .22s, visibility .22s; }
+    .site-header nav[data-open=true] { opacity: 1; visibility: visible; transform: none; }
+    .site-header nav a { font-size: 15px; padding: 15px 0; }
+    .site-header nav a:last-child { border: 0; border-radius: 0; padding: 15px 0; }
+    .preview-note { font-size: 7px; }
+    .hero { padding-top: 28px; padding-bottom: 35px; }
+    .hero-location { display: none; } .hero .eyebrow { font-size: 8px; }
+    .hero h1 { font-size: clamp(40px,12.9vw,80px); letter-spacing: -.05em; margin: 35px 0 30px; }
+    .hero-asterisk { font-size: .42em; right: 0; top: -35%; }
+    .hero-bottom { gap: 20px; padding-top: 0; }
+    .hero-index { display: none; } .hero-bottom p { font-size: 10px; }
+    .circle-link { width: 43px; height: 43px; flex-shrink: 0; }
+    .work-section { padding-top: 10px; padding-bottom: 48px; }
+    .section-header { padding: 20px 0; } .section-header p { display: none; }
+    .work-grid { grid-template-columns: 1fr; gap: 30px; }
+    .project:last-child { grid-column: auto; }
+    .project-visual { height: 390px; }
+    .quiet-wordmark { font-size: 61px; } .outside-wordmark { font-size: 72px; }
+    .project-number { font-size: 7px; left: 22px; }
+    .project-caption { gap: 10px; } .project-caption h3 { font-size: 13px; } .project-caption > span { font-size: 6px; }
+    .hours-caption { display: none; } .hours-poster { width: 66%; left: 18%; height: 80%; top: 10%; padding: 25px 15px; }
+    .hours-poster > strong { font-size: 69px; } .hours-poster > small, .hours-poster > span { font-size: 6px; }
+    .hours-poster strong span { font-size: 45px; }
+    .about-section { grid-template-columns: 1fr; padding-top: 50px; padding-bottom: 50px; gap: 35px; }
+    .section-label { flex-direction: row; align-items: center; justify-content: space-between; } .studio-symbol { font-size: 43px; }
+    .about-section h2 { font-size: 43px; } .about-copy { margin-top: 26px; }
+    .services { margin-top: 28px; } .services h3 { font-size: 15px; }
+    .approach-section { padding-top: 45px; padding-bottom: 50px; } .approach-section h2 { font-size: 36px; }
+    .approach-grid { grid-template-columns: 1fr; gap: 25px; margin-top: 30px; }
+    .approach-grid > div { position: relative; padding-left: 40px; padding-top: 20px; } .approach-grid span { position: absolute; left: 0; top: 25px; }
+    .approach-grid h3 { margin: 0 0 8px; } .approach-grid p { max-width: none; }
+    .contact-section { grid-template-columns: 1fr; padding-top: 50px; padding-bottom: 50px; gap: 38px; }
+    .contact-section h2 { font-size: 54px; margin: 25px 0; } .contact-section .eyebrow { font-size: 7px; }
+    .form-row { grid-template-columns: 1fr; } .form-intro { margin-bottom: 25px; }
+    .site-footer { padding-top: 35px; } .footer-top { flex-wrap: wrap; gap: 25px; margin-bottom: 30px; }
+    .footer-top .brand { font-size: 65px; } .footer-top .brand span { font-size: 13px; margin-top: 9px; }
+    .footer-top p { margin-left: auto; margin-right: 0; font-size: 10px; } .back-top { width: 100%; justify-content: space-between; }
+    .footer-bottom { flex-wrap: wrap; font-size: 7px; } .footer-bottom > span:nth-child(2) { display: none; }
+    .template-modal { width: calc(100vw - 16px); max-height: calc(100dvh - 24px); }
+    .project-dialog .project-visual { height: 285px; } .project-dialog .quiet-wordmark { font-size: 48px; } .project-dialog .outside-wordmark { font-size: 57px; }
+    .project-dialog .hours-poster { padding: 18px 12px; } .project-dialog .hours-poster > strong { font-size: 53px; }
+    .project-body { padding: 25px; } .project-body h2 { font-size: 33px; } .project-lead { font-size: 14px; }
+    .project-services { flex-direction: column; gap: 12px; }
   }
 }

@@ -14,6 +14,7 @@ try {
   await build({ logLevel: 'warn' });
   server = await preview({ preview: { host: '127.0.0.1', port, strictPort: true } });
   const page = await browser.newPage();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   for (const [size, width, height] of [['desktop',1440,1000],['mobile',390,844]]) {
     await page.setViewportSize({ width, height }); await page.goto(origin);
@@ -24,14 +25,19 @@ try {
     assert.equal(await page.locator('.preview-note').evaluate(node => getComputedStyle(node).color), mobile ? 'rgba(34, 60, 53, 0.6)' : 'rgba(41, 40, 36, 0.6)', 'Tailwind theme utility is emitted from JSX');
     assert.equal(await page.locator('[aria-label="Website owner tools"]').count(),0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${size}: no horizontal overflow`);
-    await page.screenshot({path:`preview-${size}.png`});
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({path:`preview-${size}.png`, animations:'disabled'});
   }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   if (mobile) {
     await page.getByRole('link',{name:'Explore',exact:true}).click();
     await page.getByRole('button',{name:'Learning',exact:true}).click();
     assert.equal(await page.locator('.experience').count(),1);
     await page.locator('.experience').click(); await page.getByRole('dialog').waitFor();
+    assert.notEqual(await page.getByRole('dialog').evaluate(node => getComputedStyle(node).animationName), 'none');
     await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    assert.equal(await page.locator('.experience').evaluate(node => node === document.activeElement), true, 'Closing a story restores focus');
     await page.getByRole('link',{name:'Skip to content'}).focus(); await page.keyboard.press('Enter');
     assert.equal(await page.locator('h1').filter({hasText:'Page not found'}).count(),0);
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -42,10 +48,21 @@ try {
   } else {
     await page.getByRole('button',{name:'Read about The quiet kind'}).click();
     assert.match(await page.locator('.project-detail').textContent(),/sample project/);
+    assert.notEqual(await page.getByRole('dialog').evaluate(node => getComputedStyle(node).animationName), 'none');
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    assert.equal(await page.getByRole('button',{name:'Read about The quiet kind'}).evaluate(node => node === document.activeElement), true, 'Closing a case study restores focus');
     await page.getByLabel('Your name').fill('Test Visitor'); await page.getByLabel('Email address').fill('visitor@example.invalid'); await page.getByLabel('What are you thinking?').fill('A test inquiry');
     await page.getByRole('button',{name:'Start a conversation'}).click();
     assert.match(await page.getByRole('status').textContent(), /not connected/);
   }
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  await page.goto(origin);
+  await page.getByRole('button',{name:mobile ? 'Read A little space to breathe' : 'Read about The quiet kind', exact:true}).click();
+  assert.equal(await page.getByRole('dialog').evaluate(node => getComputedStyle(node).animationName), 'none', 'Reduced-motion preference disables modal animation');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  await page.waitForFunction(() => document.body.style.overflow === '');
   await page.goto(origin+'/backoffice'); assert.match(await page.textContent('body'),/Connect this website/);
   assert.deepEqual(errors,[]); await page.close();
   await new Promise(resolve => server.httpServer.close(resolve)); server = null;
