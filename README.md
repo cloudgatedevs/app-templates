@@ -1,85 +1,53 @@
 # Cloudgate App Templates
 
-This repository contains **React Template**, a blank React app foundation for the [Cloudgate](https://cloudgate.dev) Quick Start gallery and Cloudgate App Launcher.
+Three focused starting points for Cloudgate. Templates are optional; custom projects
+can start from scratch and use any suitable SDK.
 
-`react-template/` is the application customers receive. Templates use framework-specific folders so future templates, such as `angular-template/`, can sit alongside it. Cloudgate Launcher owns the setup journey in its separate repository at `D:/repos/AzureDevOps/Cloudgate Launcher`. The projects have independent dependencies, assets and builds.
+| Template | Primary users | Included | SDK |
+| --- | --- | --- | --- |
+| [Business Workspace](react-template/) | Staff and operators | Sign-in, workspace navigation, people, media, branding and notifications | Business SDK |
+| [Customer App](customer-app/) | Customers and members | Mobile navigation, browsing, accounts, PWA install and offline fallback | Lightweight App SDK |
+| [Website](website/) | Public visitors | Portfolio/business pages, projects, contact connection point and separate owner access | Lightweight App SDK |
 
-![React Template](./react-template/banner.svg)
+Shops, LMS, dashboards, portfolios and wedding RSVP are use cases, not extra template
+types or complete bundled products. Build their data, workflows, screens and permissions
+for the chosen app. Sample content is clearly labeled; forms do not claim success until
+their configured backend accepts the request.
 
-[View the live app](https://admin.app.cloudgate.dev/)
+## Owner access
 
-## React Template
+The two lightweight templates show no Cloudgate bar to visitors. Owners visit
+`/backoffice`, use hosted login, and return to the public site with owner tools.
+Customers can sign in without gaining these controls. Building and agents require
+explicit permissions and a linked Cloudgate account. The Customer App's own mobile
+navigation remains visible independently of the owner bar.
 
-A polished React 18, Vite and Tailwind foundation with native Cloudgate back-office capabilities:
+## Develop and verify
 
-- Tenant IdP user management and administrator access controls.
-- Website analytics and application-scoped workflow logs.
-- Custom branding, appearance, light/dark/system themes and density settings.
-- Tenant SMTP settings and a media library.
-- About information and Cloudgate Wallet payment readiness.
-- Responsive navigation, soft surfaces and page, modal and button transitions.
-- One Example page placeholder, with guidance to the Developers tools in the bottom bar.
+Each folder is self-contained: copy `.env.example` to `.env`, configure public Cloudgate
+settings, then run `npm ci`, `npm run dev` and `npm run build`. Static hosting must
+serve `index.html` for routes including `/backoffice`. Do not put secrets in VITE values.
+Run `npm test` after installing Playwright Chromium (`npx playwright install chromium`).
+The lightweight browser checks also accept `PLAYWRIGHT_CHANNEL=chrome`. The business
+checks accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` and have a focused smoke mode:
+`CLOUDGATE_TEST_FOCUSED=true node tests/backoffice.browser.mjs`.
 
-The template uses native Cloudgate APIs and contains no sample workflow actions, app database or seeded business records. Open **Developers** in the bottom bar to start building your app. See the [template setup guide](./react-template/README.md) for backend requirements, configuration and upgrades.
+`npm run dev:sdk` uses the sibling `client-react` checkout for local SDK development.
+Normal dev/build use the installed npm package. Tests cover actual package artifacts,
+public/customer/owner access, login return, account linking, agents and builder launch.
 
-## Use the template
+## Catalog and release
 
-Open **Web Coder → Quick Start** (`/web-coder`) in the Cloudgate hub and select **React Template**. The gallery card shows the banner, description, live demo and source links; **Use this template** copies the app into your workspace.
+`templates.json` must match each folder's `template.json`. Keep the existing
+`react-template` ID for compatibility; its display name is Business Workspace.
+The Launcher and hub show audience, included/optional features, requirements and
+desktop/mobile screenshots before selection. `demoUrl` stays empty until that exact
+version has a deployed demo; screenshots are source previews, not live deployments.
+Preview URLs become available after the user pushes these files to GitHub.
 
-For local development, configure `react-template/.env` using `react-template/.env.example`, then run:
-
-```sh
-cd react-template
-npm install
-npm run dev
-```
-
-Create a production build with `npm run build` and publish the `react-template/dist/` output. Static hosting must fall back to `index.html` for application routes.
-
-## Repository layout
-
-```text
-templates.json       # GitHub catalogue of framework-specific templates
-react-template/      # Blank React app template
-  template.json      # App metadata and installation configuration
-  banner.svg         # React Template gallery preview
-  .template/         # Setup notes and environment reference
-  src/               # Application source
-  tests/             # API and browser checks
-```
-
-## Gallery metadata
-
-Keep the React Template entry in `templates.json` aligned with `react-template/template.json`, including its ID, name, folder, description, tags and banner URL. The gallery copies only the `react-template/` folder. The launcher displays names directly from this catalogue.
-
-Keep generated files such as `node_modules/` and `dist/` out of Git. After changes are merged and pushed to `main`, the gallery uses the updated metadata when it refreshes.
-
-## SDK rollout settings
-
-Both `templates.json` and the app's `template.json` can declare `appSettings`: a map of native
-SDK appearance keys to string values. This template starts with a light Indigo theme, content
-layout, `enable_public_website: "false"` and `require_public_website_login: "false"`.
-The Launcher loads these defaults for an unconfigured app, lets the owner choose their theme and
-website access, and saves those choices before publishing. Saved settings always take precedence
-on retries and later updates. Each tenant, web app and environment has its own settings.
-
-Supported keys include app name/tagline/description, logo/icon URLs, support email, footer note,
-display mode, layout, all seven SDK palette colours, custom palette and the two public-website
-switches. Values use the same validation as the SDK appearance editor. Omit `app_name` to use
-the owner's reserved web app name. Do not store credentials or tenant-wide registration settings here.
-
-This requires a Cloudgate backend and Launcher with `appSettings` support. Quick Start's copy-only
-flow has no web app to configure yet; configure its SDK settings after assigning a web app ID,
-or use Launcher for a configured hosted release. See the [App Store manifest contract](https://github.com/cloudgatedevs/apps#native-sdk-defaults)
-for the shared field format and deployment semantics.
-
-## Checks
-
-```sh
-cd react-template
-npm test
-npm run test:ui
-npm run build
-```
-
-The [template README](./react-template/README.md#validate-and-release) documents browser setup and the checks' scope.
+The new dependencies must be published before these catalog entries are rolled out:
+`@cloudgatedevs/cloudgate-app@0.1.0` and
+`@cloudgatedevs/cloudgate-client-react@0.3.0`. Registry URLs in the lockfiles correspond
+to the tested release tarballs. See the SDK repository's `docs/template-rollout.md`
+for backend support, package publication and template rollout order. Nothing in this
+change publishes npm packages or deploys a live app automatically.

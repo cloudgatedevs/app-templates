@@ -1,4 +1,4 @@
-# React Template setup reference
+# Business Workspace setup reference
 
 This template uses native Cloudgate APIs and does not bundle a controller, workflow database or seeded app records. Example page is the single workspace placeholder and guides builders to the Developers bar at the bottom. Use the root README and `.env.example` for current installation and upgrade instructions; `env.example` here is a reference copy.
 

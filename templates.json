@@ -2,27 +2,36 @@
   "templates": [
     {
       "id": "react-template",
-      "name": "React Template",
-      "description": "Blank React app foundation powered by the Cloudgate npm SDK. Shared authentication, profile/account linking, users, notifications, analytics, appearance, SMTP, media and payments are managed by the package. Generic placeholder pages guide you to the Developers tools to start building.",
+      "name": "Business Workspace",
+      "description": "A focused workspace for staff, with sign-in, navigation, people, media and branding. Add the business modules your product needs.",
       "folder": "react-template",
       "framework": "React",
       "devCommand": "npm install && npm run dev",
       "devPort": 3000,
-      "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/banner.svg",
-      "demoUrl": "https://admin.app.cloudgate.dev/",
+      "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/preview-desktop.png",
+      "demoUrl": "",
       "tags": [
-        "react",
-        "vite",
-        "tailwind",
+        "business",
+        "workspace",
+        "dashboard",
+        "staff",
         "admin",
-        "back-office",
-        "analytics",
-        "idp",
-        "notifications",
-        "wallet",
-        "theming",
-        "responsive",
-        "skeleton"
+        "react"
+      ],
+      "configSetup": {
+        "kind": "vite-env",
+        "targets": [
+          ".env"
+        ],
+        "example": ".env.example"
+      },
+      "version": "1.2.0",
+      "adminPath": "/",
+      "features": [
+        "Staff sign-in and permission-aware navigation",
+        "People and roles",
+        "Media and branding",
+        "Notifications and owner building tools"
       ],
       "appSettings": {
         "app_tagline": "Back office",
@@ -37,7 +46,154 @@
         "theme_info": "#0369a1",
         "enable_public_website": "false",
         "require_public_website_login": "false"
+      },
+      "templateType": "business-workspace",
+      "audience": "Teams and staff managing a web application",
+      "useCases": [
+        "Operations dashboards",
+        "Shop management",
+        "LMS administration",
+        "Internal tools"
+      ],
+      "sdkPackage": "@cloudgatedevs/cloudgate-client-react",
+      "optionalFeatures": [
+        "Analytics and workflow logs",
+        "Payments and wallet",
+        "SMTP and email templates",
+        "Domain-specific shop or LMS screens"
+      ],
+      "requirements": [
+        "Cloudgate project for connected features",
+        "Domain workflows and data for your product"
+      ],
+      "ownerAccess": "Staff sign in to the workspace. Developer tools require an explicit grant.",
+      "previews": {
+        "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/preview-desktop.png",
+        "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/preview-mobile.png"
       }
+    },
+    {
+      "id": "customer-app",
+      "name": "Customer App",
+      "version": "1.0.0",
+      "folder": "customer-app",
+      "templateType": "customer-app",
+      "audience": "Customers and members, especially on mobile",
+      "description": "A mobile-first customer experience with exploration, account access and an installable PWA foundation.",
+      "useCases": [
+        "Member apps",
+        "Customer portals",
+        "Mobile shops",
+        "Learning communities"
+      ],
+      "features": [
+        "Mobile navigation and responsive screens",
+        "Browse, filter and detail views",
+        "Hosted account sign-in",
+        "PWA install and offline fallback"
+      ],
+      "optionalFeatures": [
+        "Agents and AI building for authorized owners",
+        "Domain workflows and data",
+        "Additional pages and styling"
+      ],
+      "requirements": [
+        "Cloudgate project for connected features",
+        "Backend workflows for forms or transactions"
+      ],
+      "sdkPackage": "@cloudgatedevs/cloudgate-app",
+      "ownerAccess": "Visitors see no Cloudgate bar. Owners sign in at /backoffice, return to the public site and see owner tools. Customer sign-in alone does not grant owner tools.",
+      "framework": "React",
+      "devCommand": "npm install && npm run dev",
+      "devPort": 3000,
+      "demoUrl": "",
+      "tags": [
+        "customer-app",
+        "react",
+        "lightweight",
+        "mobile",
+        "pwa"
+      ],
+      "configSetup": {
+        "kind": "vite-env",
+        "targets": [
+          ".env"
+        ],
+        "example": ".env.example"
+      },
+      "adminPath": "/backoffice",
+      "appSettings": {
+        "enable_public_website": "true",
+        "require_public_website_login": "false"
+      },
+      "previews": {
+        "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-desktop.png",
+        "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-mobile.png",
+        "owner": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-owner.png"
+      },
+      "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-desktop.png"
+    },
+    {
+      "id": "website",
+      "name": "Website",
+      "version": "1.0.0",
+      "folder": "website",
+      "templateType": "website",
+      "audience": "Public visitors discovering a business, person or event",
+      "description": "A public website with flexible pages, projects and contact content. Owners sign in separately to edit and build.",
+      "useCases": [
+        "Portfolios",
+        "Business websites",
+        "Wedding RSVP",
+        "Event sites"
+      ],
+      "features": [
+        "Public pages with responsive navigation",
+        "Project gallery and accessible details",
+        "Contact form connection point",
+        "Separate owner sign-in"
+      ],
+      "optionalFeatures": [
+        "Agents and AI building for authorized owners",
+        "Domain workflows and data",
+        "Additional pages and styling"
+      ],
+      "requirements": [
+        "Cloudgate project for connected features",
+        "Backend workflows for forms or transactions"
+      ],
+      "sdkPackage": "@cloudgatedevs/cloudgate-app",
+      "ownerAccess": "Visitors see no Cloudgate bar. Owners sign in at /backoffice, return to the public site and see owner tools. Customer sign-in alone does not grant owner tools.",
+      "framework": "React",
+      "devCommand": "npm install && npm run dev",
+      "devPort": 3000,
+      "demoUrl": "",
+      "tags": [
+        "website",
+        "react",
+        "lightweight",
+        "portfolio",
+        "public",
+        "event"
+      ],
+      "configSetup": {
+        "kind": "vite-env",
+        "targets": [
+          ".env"
+        ],
+        "example": ".env.example"
+      },
+      "adminPath": "/backoffice",
+      "appSettings": {
+        "enable_public_website": "true",
+        "require_public_website_login": "false"
+      },
+      "previews": {
+        "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/website/preview-desktop.png",
+        "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/website/preview-mobile.png",
+        "owner": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/website/preview-owner.png"
+      },
+      "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/website/preview-desktop.png"
     }
   ]
 }

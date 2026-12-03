@@ -10,7 +10,9 @@ import { DEFAULT_SETTINGS, BACKOFFICE_PERMISSION_KEYS } from '@cloudgatedevs/clo
 
 const webAppId = '12345678-1234-1234-1234-123456789abc';
 const origin = 'http://127.0.0.1:3199';
+const focused = process.env.CLOUDGATE_TEST_FOCUSED === 'true';
 const env = {
+  VITE_WORKSPACE_MODULES: focused ? 'people,media,branding,notifications' : 'analytics,logs,payments,people,messaging,media,branding,settings,notifications,wallet',
   VITE_IDP_BASE_URL: 'https://hub.example.invalid', VITE_IDP_API_URL: 'https://api.example.invalid', VITE_IDP_TENANCY_NAME: 'qa', VITE_IDP_RETURN_URL: '',
   VITE_CLOUDGATE_API_URL: 'https://api.example.invalid', VITE_CLOUDGATE_API_ENV: 'sbx', VITE_CLOUDGATE_API_PROJECT: '', VITE_CLOUDGATE_MEDIA_FOLDER: '', VITE_API_KEY: 'test-key', VITE_API_SECRET: 'test-secret',
 };
@@ -50,7 +52,8 @@ const token = `eyJhbGciOiJub25lIn0.${Buffer.from(JSON.stringify({ sub: '1', emai
 await context.addInitScript(value => { if (window === window.top && location.pathname !== '/') localStorage.setItem('idp_access_token', value); }, token);
 await context.routeWebSocket('wss://api.example.invalid/ws-idp-notifications?*', socket => {
   const url = new URL(socket.url());
-  assert.equal(url.searchParams.get('access_token'), token);
+  assert.equal(url.searchParams.get('ticket'), 'a'.repeat(64));
+  assert.equal(url.searchParams.has('access_token'), false);
   assert.equal(url.searchParams.get('environment'), 'sbx');
   notificationSockets.add(socket);
   socket.onClose(() => notificationSockets.delete(socket));
@@ -72,6 +75,8 @@ await context.route('https://api.example.invalid/**', async route => {
   calls.push({ path: url.pathname, body, method: request.method() });
   if (url.pathname.startsWith('/api/idp/qa/admin/')) assert.equal(request.headers().authorization, `Bearer ${token}`, 'All back-office admin requests use the IdP token');
   const reply = (value, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) });
+  if (url.pathname.endsWith('/notifications/socket-ticket')) return reply({ticket:'a'.repeat(64)});
+  if (url.pathname.endsWith('/Logout')) return reply({});
   if (url.pathname === '/api/idp/qa/website') {
     assert.equal(request.headers().authorization, undefined);
     assert.equal(url.searchParams.get('webAppId'), webAppId); assert.equal(url.searchParams.get('environment'), 'sbx');
@@ -222,6 +227,18 @@ const shot = async name => {
   await page.screenshot({ path: path.join(process.env.ADMIN_TEST_OUTPUT_DIR, `${name}.png`), fullPage: true, animations: 'disabled' });
 };
 try {
+  if (focused) {
+    await go('/'); await visible(page.getByRole('heading',{name:'Make room for your next idea',exact:true}));
+    const sidebar = page.getByRole('complementary',{name:'Sidebar'});
+    assert.equal(await sidebar.getByText('Widget Library',{exact:true}).count(),0);
+    for (const label of ['Analytics','SMTP settings','Payments','Wallet']) assert.equal(await sidebar.getByRole('link',{name:label,exact:true}).count(),0);
+    await page.screenshot({path:'preview-desktop.png',animations:'disabled'});
+    await page.setViewportSize({width:390,height:844}); await page.screenshot({path:'preview-mobile.png',animations:'disabled'});
+    await go('/smtp'); await visible(page.getByRole('heading',{name:'Make room for your next idea',exact:true}));
+    assert.equal(calls.filter(call=>call.path.includes('/admin/smtp')).length,0);
+    assert.deepEqual(errors,[]);
+    console.log('PASS focused Business Workspace, optional routes disabled, Widget Library menu removed');
+  } else {
   await (await import('./account-security.browser.mjs')).checkAccountSecurity({ page, context, token, go, visible, shot });
   await (await import('./profile-picture.browser.mjs')).checkProfilePicture({ page, context, token, go, visible, shot });
   await (await import('./user-invitations.browser.mjs')).checkUserInvitations({ page, context, token, webAppId, go, visible, shot });
@@ -938,6 +955,7 @@ try {
   console.log('PASS non-admin users cannot open back office or trigger admin data calls');
   assert.deepEqual(errors, []);
   console.log('PASS no browser runtime errors');
+  }
 } catch (error) {
   await shot('failure');
   console.error(errors, await page.locator('body').innerText());

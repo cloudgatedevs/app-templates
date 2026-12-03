@@ -1,0 +1,61 @@
+{
+  "id": "customer-app",
+  "name": "Customer App",
+  "version": "1.0.0",
+  "folder": "customer-app",
+  "templateType": "customer-app",
+  "audience": "Customers and members, especially on mobile",
+  "description": "A mobile-first customer experience with exploration, account access and an installable PWA foundation.",
+  "useCases": [
+    "Member apps",
+    "Customer portals",
+    "Mobile shops",
+    "Learning communities"
+  ],
+  "features": [
+    "Mobile navigation and responsive screens",
+    "Browse, filter and detail views",
+    "Hosted account sign-in",
+    "PWA install and offline fallback"
+  ],
+  "optionalFeatures": [
+    "Agents and AI building for authorized owners",
+    "Domain workflows and data",
+    "Additional pages and styling"
+  ],
+  "requirements": [
+    "Cloudgate project for connected features",
+    "Backend workflows for forms or transactions"
+  ],
+  "sdkPackage": "@cloudgatedevs/cloudgate-app",
+  "ownerAccess": "Visitors see no Cloudgate bar. Owners sign in at /backoffice, return to the public site and see owner tools. Customer sign-in alone does not grant owner tools.",
+  "framework": "React",
+  "devCommand": "npm install && npm run dev",
+  "devPort": 3000,
+  "demoUrl": "",
+  "tags": [
+    "customer-app",
+    "react",
+    "lightweight",
+    "mobile",
+    "pwa"
+  ],
+  "configSetup": {
+    "kind": "vite-env",
+    "targets": [
+      ".env"
+    ],
+    "example": ".env.example"
+  },
+  "adminPath": "/backoffice",
+  "appSettings": {
+    "enable_public_website": "true",
+    "require_public_website_login": "false"
+  },
+  "previews": {
+    "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-desktop.png",
+    "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-mobile.png",
+    "owner": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-owner.png"
+  },
+  "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-desktop.png"
+}

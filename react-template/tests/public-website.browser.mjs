@@ -10,6 +10,7 @@ import { DEFAULT_SETTINGS, BACKOFFICE_PERMISSION_KEYS } from '@cloudgatedevs/clo
 
 const appId = '12345678-1234-1234-1234-123456789abc', origin = 'http://127.0.0.1:3198';
 const env = { VITE_IDP_BASE_URL: 'https://hub.example.invalid', VITE_IDP_API_URL: 'https://api.example.invalid',
+  VITE_WORKSPACE_MODULES: 'analytics,logs,payments,people,messaging,media,branding,settings,notifications,wallet',
   VITE_IDP_TENANCY_NAME: 'qa', VITE_IDP_RETURN_URL: `${origin}/`, VITE_CLOUDGATE_WEB_APP_ID: appId,
   VITE_CLOUDGATE_API_URL: 'https://api.example.invalid', VITE_CLOUDGATE_API_ENV: 'sbx',
   VITE_CLOUDGATE_API_PROJECT: '', VITE_CLOUDGATE_MEDIA_FOLDER: '', VITE_API_KEY: '', VITE_API_SECRET: '' };
@@ -34,6 +35,8 @@ async function open(role, url = '/', viewport = { width: 1440, height: 1000 }) {
     const body = request.postData() ? request.postDataJSON() : null;
     calls.push({ path: url.pathname, role, body });
     const reply = (json, status = 200) => route.fulfill({ json, status });
+    if (url.pathname.endsWith('/notifications/socket-ticket')) return reply({ticket:'a'.repeat(64)});
+    if (url.pathname.endsWith('/Logout')) return reply({});
     if (url.pathname.endsWith('/website')) {
       assert.equal(request.headers().authorization, undefined);
       assert.equal(url.searchParams.get('webAppId'), appId); assert.equal(url.searchParams.get('environment'), 'sbx');

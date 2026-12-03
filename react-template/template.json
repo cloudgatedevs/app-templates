@@ -1,26 +1,20 @@
 {
   "id": "react-template",
-  "name": "React Template",
-  "description": "Blank React app foundation powered by the Cloudgate npm SDK. Shared authentication, profile/account linking, users, notifications, analytics, appearance, SMTP, media and payments are managed by the package. Generic placeholder pages guide you to the Developers tools to start building.",
+  "name": "Business Workspace",
+  "description": "A focused workspace for staff, with sign-in, navigation, people, media and branding. Add the business modules your product needs.",
   "folder": "react-template",
   "framework": "React",
   "devCommand": "npm install && npm run dev",
   "devPort": 3000,
-  "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/banner.svg",
-  "demoUrl": "https://admin.app.cloudgate.dev/",
+  "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/preview-desktop.png",
+  "demoUrl": "",
   "tags": [
-    "react",
-    "vite",
-    "tailwind",
+    "business",
+    "workspace",
+    "dashboard",
+    "staff",
     "admin",
-    "back-office",
-    "analytics",
-    "idp",
-    "notifications",
-    "wallet",
-    "theming",
-    "responsive",
-    "skeleton"
+    "react"
   ],
   "configSetup": {
     "kind": "vite-env",
@@ -29,19 +23,13 @@
     ],
     "example": ".env.example"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "adminPath": "/",
   "features": [
-    "One Example page placeholder with guidance to the Developers tools",
-    "Persistent, verified Cloudgate account linking and detach from Profile",
-    "Tenant IdP user management",
-    "Live IdP notifications, read receipts and link actions over native WebSocket",
-    "Website analytics and scoped workflow logs",
-    "Saved branding and light/dark themes",
-    "Shared tenant SMTP settings",
-    "Media upload and library",
-    "Cloudgate Wallet readiness and setup",
-    "Administrator-only back office"
+    "Staff sign-in and permission-aware navigation",
+    "People and roles",
+    "Media and branding",
+    "Notifications and owner building tools"
   ],
   "appSettings": {
     "app_tagline": "Back office",
@@ -56,5 +44,29 @@
     "theme_info": "#0369a1",
     "enable_public_website": "false",
     "require_public_website_login": "false"
+  },
+  "templateType": "business-workspace",
+  "audience": "Teams and staff managing a web application",
+  "useCases": [
+    "Operations dashboards",
+    "Shop management",
+    "LMS administration",
+    "Internal tools"
+  ],
+  "sdkPackage": "@cloudgatedevs/cloudgate-client-react",
+  "optionalFeatures": [
+    "Analytics and workflow logs",
+    "Payments and wallet",
+    "SMTP and email templates",
+    "Domain-specific shop or LMS screens"
+  ],
+  "requirements": [
+    "Cloudgate project for connected features",
+    "Domain workflows and data for your product"
+  ],
+  "ownerAccess": "Staff sign in to the workspace. Developer tools require an explicit grant.",
+  "previews": {
+    "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/preview-desktop.png",
+    "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/preview-mobile.png"
   }
 }

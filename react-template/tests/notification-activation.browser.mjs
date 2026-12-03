@@ -13,6 +13,7 @@ export async function checkNotificationActivation({ page, context, token, go, vi
     const request = route.request(), body = request.postDataJSON(), action = new URL(request.url()).pathname.split('/').pop();
     assert.equal(request.headers().authorization, `Bearer ${token}`);
     assert.equal(body.environment, 'sbx');
+    if (action === 'socket-ticket') return route.fulfill({json:{ticket:'a'.repeat(64)}});
     if (action === 'unread-count') return route.fulfill({ json: { unreadCount: items.filter(item => !item.isRead).length } });
     if (action === 'list') return route.fulfill({ json: { items, totalCount: items.length } });
     assert.equal(action, 'read');

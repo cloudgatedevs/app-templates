@@ -1,3 +1,14 @@
+# Business Workspace
+
+The catalog ID remains `react-template`. This template is for staff and operators.
+New apps enable people, media, branding and notifications. Set `VITE_WORKSPACE_MODULES`
+in `.env` to opt into analytics, logs, payments, messaging, settings or wallet; the
+complete list is in `src/features.js`. Features do not grant permissions. Existing
+SDK consumers that omit `features` keep their previous module defaults.
+
+Only the Widget Library navigation option has been removed. Widgets and the gallery
+route remain available. Shops, LMS and dashboards need their own domain screens and data.
+
 # Cloudgate React Template
 
 A blank React app foundation composed with `@cloudgatedevs/cloudgate-client-react` 0.1.21. The SDK owns authentication,
