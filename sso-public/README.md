@@ -36,4 +36,12 @@ Identify accounts using `(iss, sub)`, never just email or an identity number. Bo
 
 Disabling a tenant/partner or rotating its secret invalidates Cloudgate grants, but an independent partner session must also expire or revalidate. Keep authorization codes, tokens and credentials out of server/proxy logs.
 
-Run `npm test` for protocol checks using a simulated provider with real RSA signatures. Live acceptance requires your own registration: check sign-in, session reuse, wrong-tenant rejection, disabled-partner rejection, and local sign-out. Credentials and certificates are excluded from Git. No demo deployment or screenshot is claimed in the catalog.
+Run `npm test` for protocol checks using a simulated provider with real RSA signatures. Live acceptance requires your own registration: check sign-in, session reuse, wrong-tenant rejection, disabled-partner rejection, and local sign-out. Credentials and certificates are excluded from Git. No live demo deployment is claimed in the catalog.
+
+## Design and customization
+
+This starter uses the Clarity design shared with the Website and Customer App templates: local Manrope typography, Cloudgate branding, Phosphor icons, and Tailwind CSS. Edit `tailwind.config.js` for colors/fonts, `style.css` for layout and motion, and `ui.mjs` for presentation. Page and disclosure transitions respect reduced-motion preferences. Setup, connecting, signed-in, validation, and recovery states use the same interface. Account details are collapsed by default and never include tokens.
+
+Vite compiles Tailwind during development and production builds. `npm test` covers protocol validation plus presentation safety and recovery states.
+
+Run `npm run test:browser` for the end-to-end browser flow against a simulated HTTPS provider (no real account). Install a Playwright browser first, or use `$env:PLAYWRIGHT_CHANNEL='chrome'` with an existing Chrome installation.

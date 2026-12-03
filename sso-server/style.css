@@ -1,0 +1,81 @@
+@font-face{font-family:Manrope;src:url('/fonts/Manrope-variable.ttf') format('truetype');font-weight:200 800;font-display:swap}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply m-0 bg-white font-sans text-ink antialiased; }
+  button, a, summary { -webkit-tap-highlight-color: transparent; }
+  button, a { touch-action: manipulation; }
+  :focus-visible { @apply outline outline-2 outline-offset-4 outline-brand; }
+}
+@layer components {
+  .site-header { @apply mx-auto flex h-24 max-w-[1280px] items-center justify-between gap-4 border-b border-line px-8; }
+  .brand { @apply flex items-center gap-2.5 text-[25px] font-extrabold tracking-[-1.2px] no-underline; }
+  .brand img { @apply h-8 w-6 object-contain; }
+  .app-type { @apply flex items-center gap-2 rounded-full border border-line px-3.5 py-2 text-xs font-semibold text-muted; }
+  .icon { @apply h-5 w-5 shrink-0; }
+  .auth-layout { @apply mx-auto grid min-h-[calc(100svh-176px)] max-w-[1160px] grid-cols-2 items-center gap-20 px-8 py-16; }
+  .intro, .auth-card { animation: arrive 420ms cubic-bezier(.2,.7,.2,1) both; }
+  .auth-card { animation-delay: 70ms; }
+  .eyebrow { @apply text-[10px] font-extrabold uppercase leading-5 tracking-[1.4px] text-muted; }
+  .intro h1 { @apply mb-5 mt-4 text-[48px] font-bold leading-[1.12] tracking-[-2.3px]; }
+  .intro-copy { @apply text-[15px] leading-7 text-muted; }
+  .features { @apply mt-10 flex max-w-[390px] flex-col gap-6 border-t border-line pt-8; }
+  .feature { @apply flex items-start gap-3.5; }
+  .feature > .icon { @apply mt-0.5 h-[22px] w-[22px]; }
+  .feature h2 { @apply mb-1 text-[13px] font-bold; }
+  .feature p { @apply text-[12px] leading-[1.75] text-muted; }
+  .auth-card { @apply min-w-0 rounded-2xl border border-line bg-white p-8 shadow-[0_12px_40px_-20px_rgba(25,33,45,0.18)]; }
+  .card-top { @apply flex flex-wrap items-center justify-between gap-2; }
+  .status-badge { @apply rounded-full bg-soft px-2.5 py-1 text-[10px] font-semibold leading-5 text-muted; }
+  .status-badge.connected { @apply bg-emerald-50 text-emerald-800; }
+  .status-badge.warning { @apply bg-amber-50 text-amber-800; }
+  .card-heading { @apply mb-7 mt-7; }
+  .card-heading h2 { @apply mb-3 text-[28px] font-bold leading-tight tracking-[-1px]; }
+  .card-heading p { @apply text-[13px] leading-[1.85] text-muted; }
+  .button { @apply flex min-h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-line px-4 py-3 text-center text-[12px] font-bold no-underline transition duration-200; }
+  .button:hover { @apply bg-soft; }
+  .button:active { transform: translateY(1px); }
+  .button:disabled { @apply cursor-not-allowed; }
+  .button.primary { @apply border-brand bg-brand text-white shadow-sm; }
+  .button.primary:hover { @apply border-blue-700 bg-blue-700; }
+  .button.primary .icon { filter: invert(1); }
+  .button.primary:disabled { @apply border-slate-200 bg-slate-200 text-slate-600 shadow-none; }
+  .button.primary:disabled .icon { filter: none; opacity: .5; }
+  .button.quiet { @apply border-transparent text-muted; }
+  .action-note { @apply mt-3 text-center text-[10px] leading-5 text-muted; }
+  .disclosure { @apply mt-6 border-t border-line pt-5; }
+  .disclosure summary { @apply flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-[12px] font-semibold; }
+  .disclosure summary::-webkit-details-marker { display: none; }
+  .disclosure summary .icon { @apply h-4 w-4 transition-transform duration-200; }
+  .disclosure[open] summary .icon { transform: rotate(180deg); }
+  .disclosure[open] .disclosure-body { animation: arrive 220ms ease-out; }
+  .disclosure-body { @apply pt-4 text-[12px] leading-6 text-muted; }
+  .disclosure-body ol { @apply list-decimal space-y-2 pl-4; }
+  .disclosure-body p { @apply mt-3; }
+  .disclosure-body code { @apply rounded bg-soft px-1 text-[11px] text-ink; }
+  .card-footer { @apply mt-7 flex items-center justify-center gap-2 border-t border-line pt-5 text-center text-[10px] leading-5 text-muted; }
+  .card-footer .icon { @apply h-3.5 w-3.5; }
+  .account-summary { @apply mb-5 flex items-center gap-3 rounded-xl border border-line bg-soft p-4; }
+  .account-summary > div:last-child { @apply min-w-0; }
+  .account-avatar { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white; }
+  .account-avatar .icon { @apply h-7 w-7; }
+  .account-summary h3 { @apply break-words text-sm font-bold; }
+  .account-summary p { @apply break-all text-[11px] leading-6 text-muted; }
+  .session-facts { @apply mb-6 space-y-3 text-[11px]; }
+  .session-facts > div { @apply flex justify-between gap-4; }
+  .session-facts dt { @apply text-muted; }
+  .session-facts dd { @apply font-semibold; }
+  .account-actions { @apply space-y-1; }
+  .identity > div { @apply mb-3; }
+  .identity dt { @apply text-[10px] font-semibold uppercase tracking-wide; }
+  .identity dd { @apply break-all text-ink; }
+  pre { @apply mt-4 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-soft p-3 text-[10px] leading-5; }
+  .site-footer { @apply mx-auto flex min-h-20 max-w-[1280px] items-center justify-between gap-4 border-t border-line px-8 py-5 text-[10px] text-muted; }
+  .skip-link { @apply fixed left-4 top-4 z-50 -translate-y-24 rounded-lg bg-ink px-4 py-3 text-sm text-white focus:translate-y-0; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width:900px){.auth-layout{@apply gap-10}.intro h1{@apply text-[38px]}.auth-card{@apply p-6}.card-top{@apply items-start}.card-heading h2{@apply text-2xl}}
+@media(max-width:680px){.site-header{@apply h-20 px-5}.brand{@apply text-[22px]}.app-type{@apply gap-1.5 px-2.5 text-[10px]}.app-type .icon{@apply h-4 w-4}.auth-layout{@apply min-h-0 grid-cols-1 gap-8 px-5 py-10}.intro h1{@apply mt-3 text-[36px] leading-[1.15] tracking-[-1.5px]}.intro-copy{@apply text-[13px] leading-6}.desktop-break{@apply hidden}.features{@apply hidden}.auth-card{@apply p-6}.site-footer{@apply flex-col items-start gap-2 px-5 text-[10px]}.card-heading{@apply mt-6}.card-top .eyebrow{@apply text-[9px]}.status-badge{@apply text-[9px]}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

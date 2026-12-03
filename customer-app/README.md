@@ -20,18 +20,20 @@ The template installs the published `@cloudgatedevs/cloudgate-app@^0.2.0` from n
 
 ## Design and motion
 
-The starter includes a complete example visual identity, responsive layouts, local photography and a self-hosted Manrope variable font. Colors and font families are configured in `tailwind.config.js`; component styling lives in `src/styles.css`. Replace the sample content and images for your app.
+The Clarity design uses a clean white canvas, blue actions, self-hosted Manrope, Phosphor icons and locally bundled generated photography. All colors and typography remain in Tailwind's theme configuration; there are no administrative theme controls.
 
-`src/components/Motion.jsx` provides scroll reveals and accessible native dialogs. `src/motion.css` defines page entry, staggered cards, dialog entry/exit and backdrop animation. The motion uses CSS and the browser without an extra animation package. Reduced-motion preferences disable transitions. Dialogs support Escape, outside click, keyboard focus containment, focus return and background scroll locking.
+The small Button and Input components adapt the free MIT-licensed ReUI primitives to React 18 and Tailwind 3; see `THIRD_PARTY_NOTICES.md`. No paid template code is included.
 
-Home, Explore and You are independent screens with animated page entry. Category filters update the collection; story cards open detailed dialogs. The PWA keeps its existing offline fallback, and owner controls remain separate from public navigation.
+`src/components/Motion.jsx` uses Motion for page entry/exit and scroll reveals. Native dialogs animate both their content and backdrop while preserving Escape, focus containment, focus return and scroll locking. Reduced-motion preferences remove movement. The shared motion duration is approximately 180–240ms for pages/dialogs and 420ms for scroll reveals.
+
+Cloudgate remains the default browser favicon. The Customer App also uses Cloudgate install icons. Application branding may still replace the default favicon through the SDK.
 
 ### Included assets
 
-Photos are bundled locally as WebP, sourced from [Unsplash](https://unsplash.com/license). No external image requests are needed at runtime. Source image identifiers:
+The `clarity-*.webp` images were generated for this visual direction and ship locally. The demo portrait is fictional; signed-in customers see their account initial. Older bundled photographs remain available for customization. Manrope is distributed under the SIL Open Font License in `public/fonts/OFL.txt`.
 
-- `forest.webp`: [source photo](https://images.unsplash.com/photo-1441974231531-c6227db76b6e).
-- `coffee.webp`: [source photo](https://images.unsplash.com/photo-1495474472287-4d71bcdd2085).
-- `learning.webp`: [source photo](https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85).
+Home, Explore, Saved and Profile have animated transitions. Search and categories filter the sample collection; bookmarks persist on the current device and can be removed from Saved. Experience dialogs use the same shared controls. The PWA offline fallback and owner entrance at `/backoffice` remain intact. Customer navigation sits above the authenticated owner bar.
 
-[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) is distributed under the SIL Open Font License included in `public/fonts/OFL.txt`.
+## Cloudgate owner entry
+
+The floating Cloudgate button links to `/backoffice`. Sign in with an owner account to return to the public app with the complete SDK bottom bar. Clicking it while already signed in as an owner returns directly to the app with the bar. Regular customers do not receive owner tools. This uses the released SDK and needs no package update.

@@ -1,162 +1,189 @@
+@import './components/ui.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @font-face { font-family: Manrope; src: url('/fonts/Manrope-variable.ttf') format('truetype'); font-weight: 200 800; font-style: normal; font-display: swap; }
 @layer base {
-  :root { @apply bg-canvas text-ink font-sans; font-synthesis: none; text-rendering: optimizeLegibility; }
-  body { @apply m-0; }
-  button, input { font: inherit; }
+  html { @apply bg-canvas text-ink font-sans antialiased; }
+  body { margin: 0; }
+  button, input, textarea { font: inherit; }
   button, a { -webkit-tap-highlight-color: transparent; }
-  button { @apply cursor-pointer; }
-  dialog { margin: auto; }
-  ::selection { @apply bg-accent text-ink; }
+  button:not(:disabled), a { cursor: pointer; }
+  img { @apply block max-w-full; }
+  ::selection { @apply bg-brand/15 text-ink; }
 }
 @layer components {
-  .customer-app { @apply min-h-screen; }
-  .customer-app :is(a,button,input):focus-visible { outline: 2px solid theme('colors.brand'); outline-offset: 5px; }
-  .customer-app a { @apply text-inherit no-underline; }
-  .customer-app .skip-link { @apply fixed z-[300] bg-white p-3; top: -100px; }
-  .customer-app .skip-link:focus { top: 8px; }
-  .app-header { @apply mx-auto flex items-center justify-between border-b border-line; max-width: 1240px; height: 96px; padding: 0 4px; }
-  .wordmark { @apply inline-flex items-center gap-2 font-extrabold; font-size: 32px; letter-spacing: -1.8px; }
-  .brand-symbol { @apply mr-1 text-brand; font-size: 40px; font-weight: 400; }
-  .wordmark-dot { margin-left: -7px; }
-  .edition { @apply text-muted; font-size: 12px; letter-spacing: .01em; }
-  .account-link { @apply flex items-center gap-3; font-size: 12px; font-weight: 600; }
-  .avatar { @apply grid place-items-center rounded-full border border-line bg-white; width: 42px; height: 42px; }
-  .avatar.large { @apply mx-auto bg-soft border-0; width: 68px; height: 68px; font-size: 26px; }
-  .preview-note { @apply mx-auto; max-width: 1240px; margin-top: 20px; font-size: 9px; letter-spacing: .08em; }
-  .preview-note span { @apply mx-2; }
-  .customer-app main { @apply mx-auto outline-none; max-width: 1240px; padding: 28px 0 120px; }
-  .welcome { @apply grid items-center; grid-template-columns: 1fr 1.08fr; gap: 70px; padding-bottom: 60px; }
-  .welcome-copy { padding: 20px 0; }
-  .customer-app .eyebrow { @apply font-semibold text-muted uppercase; font-size: 10px; letter-spacing: .12em; line-height: 1.7; }
-  .status-dot { @apply inline-block rounded-full bg-brand; width: 6px; height: 6px; margin-right: 7px; vertical-align: middle; }
-  .customer-app h1 { font-size: clamp(44px, 5.2vw, 76px); font-weight: 500; line-height: 1.08; letter-spacing: -.045em; word-spacing: .02em; margin: 25px 0; }
-  .customer-app em { @apply font-serif font-normal; letter-spacing: -.045em; }
-  .customer-app h1 em { @apply text-brand; }
-  .customer-app .intro { @apply text-muted; font-size: 15px; line-height: 1.85; max-width: 430px; }
-  .customer-app .primary { @apply inline-flex items-center justify-between gap-8 rounded-full bg-brand text-white font-semibold border-0; padding: 16px 23px; font-size: 12px; margin-top: 27px; transition: background .2s, transform .2s; }
-  .customer-app .primary:hover { background: #183b2c; transform: translateY(-2px); }
-  .welcome-footnote { @apply flex items-center gap-3; margin-top: 38px; }
-  .mini-mark { @apply grid place-items-center rounded-full bg-soft text-brand; width: 37px; height: 37px; font-size: 24px; }
-  .welcome-footnote p { @apply text-muted; font-size: 10px; line-height: 1.7; }
-  .welcome-footnote strong { @apply text-ink font-medium; }
-  .hero-feature { @apply relative overflow-hidden isolate text-left border-0 rounded-[28px] text-white bg-brand; height: 480px; }
-  .hero-feature > img { @apply absolute inset-0 w-full h-full object-cover; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
-  .hero-feature:hover > img { transform: scale(1.035); }
-  .hero-feature::after { @apply absolute inset-0; content: ''; background: linear-gradient(180deg, #0a201f38, transparent 30%, #0a201fdf); z-index: 0; }
-  .feature-label { @apply absolute z-10 rounded-full; left: 26px; top: 26px; background: #ffffffed; color: #244438; padding: 9px 12px; font-size: 9px; font-weight: 600; letter-spacing: .08em; }
-  .feature-copy { @apply absolute z-10; left: 30px; right: 30px; bottom: 30px; }
-  .feature-copy > small { @apply block; font-size: 9px; letter-spacing: .17em; opacity: .85; }
-  .feature-copy > strong { @apply block font-medium; font-size: 45px; line-height: 1.08; letter-spacing: -.045em; margin: 13px 0 22px; }
-  .feature-bottom { @apply flex items-center justify-between gap-6; border-top: 1px solid #ffffff40; padding-top: 18px; font-size: 10px; line-height: 1.6; }
-  .round-arrow { @apply grid place-items-center shrink-0 rounded-full bg-accent text-ink; width: 39px; height: 39px; }
-  .section-heading { @apply flex items-center justify-between gap-4; margin-bottom: 23px; }
-  .customer-app h2 { font-size: 25px; font-weight: 600; letter-spacing: -.8px; line-height: 1.3; }
-  .section-heading .eyebrow { margin-bottom: 9px; }
-  .customer-app .subtle { @apply text-muted; font-size: 12px; }
-  .quick-grid { @apply grid grid-cols-3 gap-4; }
-  .quick-grid a { @apply flex items-center gap-4 rounded-2xl border border-line bg-white; padding: 23px 20px; transition: transform .25s, box-shadow .25s; }
-  .quick-grid a:hover { transform: translateY(-3px); box-shadow: 0 8px 24px #223c3509; }
-  .quick-grid a > svg { @apply ml-auto shrink-0 text-muted; width: 17px; }
-  .quick-icon { @apply grid place-items-center rounded-xl shrink-0; width: 44px; height: 44px; }
-  .quick-grid a:nth-child(1) .quick-icon { @apply bg-soft text-brand; }
-  .quick-grid a:nth-child(2) .quick-icon { background: #f7eee6; color: #90613c; }
-  .quick-grid a:nth-child(3) .quick-icon { background: #efedf6; color: #72618f; }
-  .quick-grid h3 { font-size: 13px; font-weight: 700; }
-  .quick-grid p { @apply text-muted; font-size: 11px; margin-top: 5px; }
-  .explore-section { margin-top: 58px; }
-  .explore-page { margin-top: 30px; min-height: 65vh; }
-  .explore-page .section-heading { margin-bottom: 0; }
-  .explore-page h1 { margin-top: 15px; font-size: clamp(42px,5vw,64px); }
-  .text-link { @apply inline-flex items-center gap-3 font-semibold; font-size: 11px; }
-  .text-link svg { width: 16px; transition: transform .2s; }
-  .text-link:hover svg { transform: translateX(4px); }
-  .cards { @apply grid grid-cols-3 gap-6; }
-  .experience { @apply p-0 bg-transparent border-0 text-left text-inherit rounded-2xl; min-width: 0; }
-  .card-art { @apply relative overflow-hidden rounded-2xl bg-soft; aspect-ratio: 1.5; }
-  .card-art img { @apply h-full w-full object-cover; transition: transform .65s cubic-bezier(.2,.7,.2,1); }
-  .experience:hover img { transform: scale(1.055); }
-  .category-tag { @apply absolute rounded-full; top: 16px; left: 16px; padding: 7px 11px; background: #ffffffed; color: #30473e; font-size: 9px; font-weight: 600; }
-  .card-open { @apply absolute grid place-items-center bg-white rounded-full; bottom: 14px; right: 14px; width: 35px; height: 35px; font-size: 19px; transition: transform .25s; }
-  .experience:hover .card-open { transform: rotate(45deg); }
-  .card-copy { padding: 20px 2px; }
-  .card-copy .eyebrow { font-size: 9px; }
-  .card-copy h3 { margin-top: 8px; font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -.6px; }
-  .card-description { @apply text-muted line-clamp-2; font-size: 12px; line-height: 1.8; margin-top: 9px; }
-  .filters { @apply flex flex-wrap gap-2; margin: 30px 0 20px; }
-  .filters button { @apply border border-line bg-white rounded-full text-ink; padding: 11px 20px; font-size: 12px; transition: background .2s, color .2s; }
-  .filters button[aria-pressed=true] { @apply bg-brand text-white border-brand; }
-  .results-count { @apply text-muted; font-size: 11px; margin-bottom: 18px; }
-  .daily-note { @apply flex items-center gap-8 bg-soft rounded-2xl; padding: 36px 40px; margin-top: 45px; }
-  .note-symbol { @apply text-brand; font-size: 65px; }
-  .daily-note h2 { margin-top: 7px; font-size: 28px; font-weight: 500; }
-  .daily-note .text-link { @apply ml-auto; }
-  .bottom-nav { @apply fixed flex items-center justify-between rounded-full; z-index: 50; bottom: calc(22px + env(safe-area-inset-bottom,0px)); left: 50%; transform: translateX(-50%); padding: 6px; gap: 5px; background: #ffffffef; border: 1px solid #dce3d6; backdrop-filter: blur(16px); box-shadow: 0 8px 40px #243d341a; }
-  .bottom-nav a { @apply flex items-center justify-center gap-2 rounded-full text-muted; padding: 12px 22px; min-width: 95px; font-size: 11px; transition: background .25s, color .25s; }
-  .bottom-nav a[aria-current] { @apply bg-brand text-white font-semibold; }
-  .has-owner .bottom-nav { bottom: calc(70px + env(safe-area-inset-bottom,0px)); }
-  .has-owner main { padding-bottom: 175px; }
-  .account-page { @apply mx-auto text-center; max-width: 550px; padding: 35px 0; }
-  .account-page .intro { @apply mx-auto; }
-  .account-card, .install-card { @apply bg-white border border-line rounded-3xl text-center mx-auto; padding: 35px; max-width: 550px; margin-top: 25px; }
-  .account-card h2, .install-card h2 { font-size: 21px; margin: 20px 0 10px; }
-  .account-card p, .install-card p { @apply text-muted; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
-  .account-card .subtle { @apply bg-canvas rounded-xl; margin-top: 20px; padding: 14px; font-size: 11px; }
-  .install-card button { @apply rounded-full bg-soft text-brand; padding: 12px 18px; margin-top: 15px; font-size: 12px; }
-  .page-footer { @apply flex items-center justify-between gap-4 border-t border-line text-muted; padding-top: 30px; margin-top: 60px; font-size: 10px; }
-  .page-footer .wordmark { @apply text-ink; font-size: 25px; }
-  .template-modal { @apply border-0 p-0 bg-canvas text-ink; width: min(580px,calc(100vw - 32px)); max-height: calc(100dvh - 48px); border-radius: 26px; box-shadow: 0 40px 120px #102b2244; }
-  .template-modal::backdrop { background: #14291d80; backdrop-filter: blur(6px); }
-  .modal-close { @apply absolute z-10 grid place-items-center border-0 rounded-full text-ink bg-white; top: 16px; right: 16px; width: 44px; height: 44px; box-shadow: 0 2px 12px #0001; }
-  .modal-image { height: 230px; }
-  .modal-image img { @apply w-full h-full object-cover; }
-  .modal-body { padding: 30px 36px 35px; }
-  .modal-body h2 { margin: 13px 0 15px; font-size: 33px; font-weight: 500; letter-spacing: -1.3px; }
-  .modal-body > p:not(.eyebrow) { @apply text-muted; font-size: 13px; line-height: 1.85; }
-  .modal-body h3 { margin-top: 25px; font-size: 13px; font-weight: 700; }
-  .story-steps { @apply list-none p-0; margin: 12px 0 25px; }
-  .story-steps li { @apply flex gap-3 border-b border-line; padding: 12px 0; font-size: 12px; line-height: 1.7; }
-  .story-steps li span { @apply text-muted; font-size: 10px; padding-top: 2px; }
-  .modal-body .sample-note { font-size: 10px; }
-  @media (max-width: 1320px) { .app-header, .preview-note, .customer-app main { margin-left: 5%; margin-right: 5%; } .welcome { gap: 40px; } }
-  @media (max-width: 760px) {
-    .app-header { height: 80px; } .edition, .account-link > span:first-child { display: none; }
-    .wordmark { font-size: 29px; } .brand-symbol { font-size: 35px; }
-    .preview-note { font-size: 8px; margin-top: 16px; }
-    .customer-app main { padding-top: 18px; }
-    .welcome { grid-template-columns: 1fr; gap: 28px; padding-bottom: 38px; }
-    .welcome-copy { padding: 10px 0 0; }
-    .customer-app h1 { font-size: clamp(42px,11.5vw,62px); margin: 17px 0; }
-    .customer-app .intro { font-size: 13px; }
-    .customer-app .primary { margin-top: 21px; }
-    .welcome-footnote { display: none; }
-    .hero-feature { height: 350px; border-radius: 22px; }
-    .feature-copy { bottom: 25px; left: 25px; right: 25px; } .feature-copy > strong { font-size: 39px; }
-    .feature-bottom { font-size: 9px; } .feature-label { top: 21px; left: 21px; }
-    .quick-grid { grid-template-columns: 1fr; gap: 10px; }
-    .quick-grid a { padding: 17px 18px; }
-    .section-heading h2 { font-size: 21px; }
-    .section-heading .subtle { display: none; }
-    .section-heading { align-items: end; }
-    .text-link { font-size: 10px; gap: 7px; } .text-link svg { width: 14px; }
-    .explore-section { margin-top: 38px; } .explore-page { margin-top: 18px; }
-    .cards { grid-template-columns: 1fr; gap: 12px; }
-    .experience { display: grid; grid-template-columns: 115px 1fr; gap: 17px; padding: 12px 0; border-radius: 0; border-bottom: 1px solid theme('colors.line'); }
-    .card-art { aspect-ratio: auto; height: 135px; border-radius: 13px; }
-    .category-tag { font-size: 10px; top: 9px; left: 8px; padding: 5px 8px; }
-    .card-open { width: 25px; height: 25px; font-size: 14px; bottom: 8px; right: 8px; }
-    .card-copy { padding: 5px 0; } .card-copy h3 { font-size: 18px; letter-spacing: -.5px; line-height: 1.35; }
-    .card-copy .eyebrow { font-size: 10px; } .card-description { font-size: 12px; margin-top: 7px; }
-    .filters { gap: 6px; } .filters button { min-height: 44px; padding: 10px 13px; font-size: 12px; }
-    .daily-note { flex-wrap: wrap; gap: 15px; padding: 25px; margin-top: 30px; }
-    .note-symbol { font-size: 45px; } .daily-note h2 { font-size: 23px; } .daily-note .text-link { margin-left: 0; }
-    .bottom-nav { bottom: calc(12px + env(safe-area-inset-bottom,0px)); } .bottom-nav a { min-width: 90px; padding: 12px 16px; }
-    .page-footer { flex-wrap: wrap; margin-top: 40px; } .page-footer > span { order: 3; width: 100%; }
-    .account-card, .install-card { padding: 28px 22px; }
-    .template-modal { width: calc(100vw - 16px); max-height: calc(100dvh - 24px); border-radius: 23px; }
-    .modal-image { height: 190px; } .modal-body { padding: 24px; } .modal-body h2 { font-size: 30px; }
+  .customer-app { @apply min-h-screen bg-canvas; }
+  .customer-app :focus-visible, .template-modal :focus-visible { outline: 3px solid theme('colors.brand'); outline-offset: 4px; }
+  .app-container { width: min(1100px, calc(100% - 80px)); margin-inline: auto; }
+  .app-header { @apply border-b border-line; }
+  .header-inner { @apply flex items-center justify-between; height: 80px; }
+  .wordmark { @apply font-extrabold; font-size: 29px; letter-spacing: -.065em; }
+  .header-tagline { @apply text-muted text-xs; }
+  .account-link { @apply inline-flex items-center justify-center rounded-full; width: 40px; height: 40px; transition: box-shadow .2s; }
+  .account-link:hover { box-shadow: 0 0 0 4px theme('colors.soft'); }
+  .account-link img { @apply rounded-full object-cover; width: 36px; height: 36px; }
+  .avatar-initial { @apply flex h-9 w-9 items-center justify-center rounded-full bg-soft text-ink font-semibold; font-size: 14px; }
+  .customer-app main { padding-top: 40px; padding-bottom: 108px; min-height: calc(100dvh - 80px); outline: none; }
+  .welcome h1 { @apply font-bold; font-size: 40px; line-height: 1.16; letter-spacing: -.05em; }
+  .welcome > p { @apply text-muted; font-size: 15px; line-height: 1.65; margin-top: 12px; max-width: 540px; }
+  .mobile-break { display: none; }
+  .discovery-controls { margin-top: 24px; }
+  .search-field { @apply relative; max-width: 540px; }
+  .search-field > svg { @apply absolute text-muted; left: 14px; top: 12px; pointer-events: none; }
+  .search-field .ui-input { padding-left: 43px; padding-right: 44px; height: 45px; }
+  .search-field input::-webkit-search-cancel-button { display: none; }
+  .search-field button { @apply absolute flex items-center justify-center text-muted; top: 1px; right: 2px; width: 42px; height: 42px; border-radius: 8px; }
+  .filters { @apply flex items-center gap-7 border-b border-line; margin-top: 17px; }
+  .filters button { @apply relative text-muted font-semibold; font-size: 13px; min-height: 48px; padding: 12px 20px; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .18s, border-color .18s; }
+  .filters button[aria-pressed=true] { @apply text-brand border-brand; }
+  .filters button:hover { @apply text-brand; }
+  .home-grid { @apply grid; grid-template-columns: 1.3fr 1fr; gap: 40px; margin-top: 24px; }
+  .featured-experience { @apply block w-full overflow-hidden rounded-xl border border-line bg-white text-left; align-self: start; transition: box-shadow .2s; }
+  .featured-experience:hover { box-shadow: 0 8px 25px #18202c0b; }
+  .featured-experience > img { width: 100%; aspect-ratio: 2; object-fit: cover; transition: transform .4s; }
+  .featured-experience:hover > img { transform: scale(1.015); }
+  .feature-copy { @apply relative block; padding: 22px 55px 25px 22px; }
+  .eyebrow { @apply block uppercase text-muted font-bold; font-size: 10px; letter-spacing: .12em; line-height: 1.5; }
+  .feature-copy > strong { @apply block font-bold; font-size: 21px; line-height: 1.35; letter-spacing: -.04em; margin-top: 6px; }
+  .feature-copy > span:not(.eyebrow) { @apply block text-muted; font-size: 14px; line-height: 1.65; margin-top: 6px; }
+  .feature-copy > svg { @apply absolute right-5; top: 50%; transform: translateY(-50%); }
+  .section-heading { @apply flex items-center justify-between gap-4; margin-bottom: 18px; }
+  .section-heading h2 { @apply font-bold; font-size: 21px; letter-spacing: -.04em; }
+  .desktop-link { @apply text-muted; padding: 8px; }
+  .experience-list { @apply flex flex-col gap-3; }
+  .experience-row { @apply flex items-center gap-1 rounded-xl border border-line bg-white; padding: 8px; transition: border-color .18s; }
+  .experience-row:hover { border-color: #c4ccda; }
+  .experience-open { @apply flex flex-1 min-w-0 items-center gap-4 text-left; }
+  .experience-open img { @apply rounded-lg object-cover shrink-0; width: 94px; height: 72px; }
+  .experience-open > span { @apply min-w-0; }
+  .experience-open strong { @apply block font-bold; font-size: 14px; line-height: 1.5; letter-spacing: -.025em; }
+  .experience-open small { @apply block text-muted; font-size: 12px; line-height: 1.5; margin-top: 4px; }
+  .save-button { @apply flex shrink-0 items-center justify-center rounded-lg text-ink; width: 40px; height: 44px; transition: color .18s,background .18s; }
+  .save-button:hover { @apply bg-soft; }
+  .save-button[aria-pressed=true] { @apply text-brand; }
+  .desktop-note { @apply border-t border-line; margin-top: 30px; padding-top: 25px; }
+  .desktop-note p { @apply font-semibold text-sm; }
+  .desktop-note > span { @apply block text-muted text-xs; margin-top: 8px; }
+  .desktop-note a { @apply inline-flex items-center gap-3 text-brand text-xs font-semibold; margin-top: 20px; }
+  .results-section { padding-top: 22px; }
+  .results-count, .saved-note { @apply text-muted text-xs; margin-bottom: 18px; }
+  .saved-note { margin-top: 24px; }
+  .experience-grid { @apply grid grid-cols-3 gap-6; }
+  .experience-card { @apply relative overflow-hidden rounded-xl border border-line bg-white; height: 100%; transition: box-shadow .18s; }
+  .experience-card:hover { box-shadow: 0 8px 24px #19212d0b; }
+  .card-open { @apply block w-full text-left; }
+  .card-open > img { @apply w-full object-cover; aspect-ratio: 1.7; }
+  .card-copy { @apply block; padding: 18px; }
+  .card-copy > strong { @apply block font-bold; font-size: 18px; letter-spacing: -.035em; margin-top: 8px; line-height: 1.4; }
+  .card-copy > span:not(.eyebrow) { @apply block text-muted text-sm; line-height: 1.6; margin-top: 8px; }
+  .card-copy > small { @apply block text-muted; font-size: 11px; margin-top: 15px; }
+  .experience-card > .save-button { @apply absolute right-3 top-3 bg-white; box-shadow: 0 2px 12px #19212d0e; }
+  .empty-state { @apply flex flex-col items-center text-center rounded-xl border border-line; padding: 48px 24px; margin-top: 20px; }
+  .empty-state > svg { @apply text-brand; margin-bottom: 20px; }
+  .empty-state h2, .empty-state h1 { @apply text-2xl font-bold; letter-spacing: -.04em; }
+  .empty-state p { @apply text-muted text-sm; margin-top: 12px; line-height: 1.6; }
+  .empty-state .ui-button { margin-top: 24px; }
+  .account-card { @apply rounded-xl border border-line bg-white; max-width: 560px; padding: 32px; margin-top: 30px; }
+  .account-card > svg { @apply text-muted; }
+  .account-card h2 { @apply text-xl font-bold; letter-spacing: -.035em; margin-top: 20px; }
+  .account-card p { @apply text-muted text-sm; line-height: 1.7; margin-top: 10px; overflow-wrap: anywhere; }
+  .account-card .ui-button { margin-top: 24px; }
+  .account-card .connection-note { @apply rounded-lg bg-soft p-4; margin-top: 20px; }
+  .account-error { @apply text-sm; color: #b42318; margin-top: 20px; }
+  .install-card { @apply rounded-xl border border-line; max-width: 560px; padding: 24px; margin-top: 20px; }
+  .install-card[hidden] { display: none; }
+  .install-card h2 { @apply font-bold text-lg; letter-spacing: -.03em; }
+  .install-card p { @apply text-sm text-muted; margin-top: 8px; line-height: 1.65; }
+  .install-card button { @apply rounded-lg bg-brand text-white text-sm font-semibold; padding: 12px 18px; margin-top: 18px; }
+  .page-footer { @apply flex items-center justify-between gap-4 text-muted; margin-top: 50px; font-size: 10px; }
+  .page-footer a { @apply flex items-center gap-2; }
+  .bottom-nav { @apply fixed left-0 right-0 bottom-0 border-t border-line bg-white; z-index: 20; padding-bottom: env(safe-area-inset-bottom,0px); }
+  .bottom-nav > div { @apply flex items-center justify-around; width: min(580px,100%); margin-inline: auto; height: 76px; }
+  .bottom-nav a { @apply flex flex-col items-center justify-center text-muted; width: 25%; height: 100%; gap: 5px; font-size: 11px; transition: color .18s,background .18s; }
+  .bottom-nav a:hover { @apply bg-soft; }
+  .bottom-nav a[aria-current] { @apply text-brand font-semibold; }
+  .has-owner .bottom-nav { bottom: calc(52px + env(safe-area-inset-bottom,0px)); padding-bottom: 0; }
+  .has-owner main { padding-bottom: 160px; }
+  .skip-link { @apply fixed top-4 left-4 z-[100] rounded-lg bg-ink text-white px-5 py-3; transform: translateY(-160%); }
+  .skip-link:focus { transform: none; }
+  .detail-dialog { max-width: 580px; }
+  .modal-image { width: 100%; aspect-ratio: 2; object-fit: cover; }
+  .detail-dialog .modal-body { padding: 28px; }
+  .detail-dialog .modal-body h2 { @apply text-3xl font-bold; letter-spacing: -.045em; line-height: 1.2; margin-top: 9px; }
+  .experience-meta { @apply flex flex-wrap gap-4 text-xs text-muted; margin-top: 18px; }
+  .experience-meta > span { @apply flex items-center gap-2; }
+  .detail-dialog .modal-body > p:not(.eyebrow):not(.sample-note) { @apply text-sm text-muted; line-height: 1.8; margin-top: 20px; }
+  .detail-dialog .modal-body h3 { @apply font-bold text-base; letter-spacing: -.025em; margin-top: 25px; }
+  .experience-steps { @apply flex flex-col gap-3; margin-top: 16px; }
+  .experience-steps li { @apply flex items-start gap-3 text-muted text-sm; line-height: 1.6; }
+  .experience-steps svg { @apply shrink-0 text-brand; margin-top: 4px; }
+  .detail-actions { @apply flex flex-wrap gap-3; margin-top: 26px; }
+  .sample-note { @apply text-muted; font-size: 11px; margin-top: 22px; line-height: 1.6; }
+  @media (max-width: 900px) {
+    .app-container { width: calc(100% - 48px); }
+    .home-grid { gap: 24px; grid-template-columns: 1.1fr 1fr; }
+    .experience-open img { width: 70px; }
+    .experience-open { gap: 10px; }
+    .experience-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   }
+  @media (max-width: 640px) {
+    .app-container { width: calc(100% - 40px); }
+    .header-inner { height: 60px; }
+    .wordmark { font-size: 26px; }
+    .header-tagline { display: none; }
+    .account-link { margin-right: -2px; }
+    .account-link img { height: 34px; width: 34px; }
+    .customer-app main { padding-top: 24px; padding-bottom: 104px; min-height: calc(100dvh - 60px); }
+    .welcome h1 { font-size: 32px; line-height: 1.1; letter-spacing: -.045em; }
+    .welcome > p { font-size: 14px; line-height: 1.5; margin-top: 12px; }
+    .mobile-break { display: initial; }
+    .discovery-controls { margin-top: 18px; }
+    .search-field .ui-input { height: 42px; }
+    .search-field > svg { top: 11px; }
+    .filters { margin-top: 10px; gap: 0; justify-content: space-between; }
+    .filters button { font-size: 12px; padding-inline: 20px; min-height: 43px; }
+    .home-grid { grid-template-columns: 1fr; gap: 26px; margin-top: 12px; }
+    .featured-experience > img { aspect-ratio: 2.2; }
+    .feature-copy { padding: 15px 45px 16px 16px; }
+    .feature-copy > strong { font-size: 18px; margin-top: 5px; }
+    .feature-copy > span:not(.eyebrow) { font-size: 13px; line-height: 1.5; margin-top: 4px; }
+    .feature-copy > svg { right: 16px; }
+    .section-heading { margin-bottom: 14px; }
+    .section-heading h2 { font-size: 20px; }
+    .desktop-link, .desktop-note { display: none; }
+    .experience-row { padding: 7px; border-radius: 11px; }
+    .experience-open { gap: 13px; }
+    .experience-open img { width: 90px; height: 58px; }
+    .experience-open strong { font-size: 13px; }
+    .experience-open small { font-size: 12px; }
+    .save-button { width: 32px; }
+    .experience-list { gap: 10px; }
+    .experience-grid { grid-template-columns: 1fr; gap: 18px; }
+    .results-section { padding-top: 20px; }
+    .page-footer { flex-wrap: wrap; margin-top: 30px; font-size: 9px; }
+    .bottom-nav > div { height: 70px; }
+    .bottom-nav a { font-size: 10px; gap: 5px; }
+    .account-card { padding: 25px; }
+    .detail-dialog .modal-body { padding: 24px; }
+    .detail-dialog .modal-body h2 { font-size: 27px; }
+    .detail-actions .ui-button { font-size: 12px; }
+  }
+  @media (max-width: 350px) {
+    .app-container { width: calc(100% - 32px); }
+    .welcome h1 { font-size: 29px; }
+    .experience-open { gap: 9px; }
+    .experience-open img { width: 64px; }
+    .filters button { padding-inline: 16px; }
+  }
+}
+
+@layer components {
+  .cloudgate-access { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-white px-3.5 text-xs font-semibold text-muted; transition: border-color .2s, box-shadow .2s, bottom .2s; }
+  .cloudgate-access img { width: 18px; height: 24px; object-fit: contain; }
+  .cloudgate-access:hover { @apply border-input text-ink; box-shadow: 0 4px 16px rgb(25 33 45 / .12); }
+  .cloudgate-access--floating { position: fixed; left: max(20px, env(safe-area-inset-left)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 25; width: 44px; height: 44px; padding: 0; box-shadow: 0 3px 14px rgb(25 33 45 / .08); }
+  .cloudgate-access--floating img { width: 22px; height: 30px; }
+  .has-owner .cloudgate-access--floating { bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+  @media (prefers-reduced-motion: reduce) { .cloudgate-access { transition: none; } }
 }

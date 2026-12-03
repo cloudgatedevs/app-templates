@@ -1,11 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
-  theme: {
-    extend: {
-      colors: { canvas: '#f7f5ef', ink: '#292824', brand: '#6b7645', muted: '#727166', line: '#dedbd1', accent: '#dce5b7', dark: '#252a23' },
-      fontFamily: { sans: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'], serif: ['Georgia', 'serif'] },
-    },
-  },
+  theme: { extend: {
+    colors: { canvas: '#ffffff', ink: '#19212d', brand: '#2450f5', muted: '#626d7d', line: '#e4e8ee', input: '#d7dce5', soft: '#f7f8fa' },
+    fontFamily: { sans: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+  } },
   plugins: [],
 };

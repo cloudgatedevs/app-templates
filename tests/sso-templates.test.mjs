@@ -32,5 +32,15 @@ test('unconfigured server starts but cannot begin authentication', async () => {
     const login = await fetch('http://127.0.0.1:33140/login', { redirect: 'manual' });
     assert.equal(login.status, 503);
     assert.equal(login.headers.get('location'), null);
+    for (const asset of ['/styles.css', '/cloudgate.svg', '/fonts/Manrope-variable.ttf', '/icons/shield-check.svg', '/favicon.png']) {
+      const response = await fetch('http://127.0.0.1:33140' + asset);
+      assert.equal(response.status, 200, asset + ' is available before configuration');
+      assert.match(response.headers.get('content-security-policy'), /style-src 'self'; font-src 'self'/);
+    }
+    for (const privatePath of ['/server.mjs', '/.env', '/ui.mjs']) {
+      const response = await fetch('http://127.0.0.1:33140' + privatePath);
+      assert.equal(response.status, 503);
+      assert.match(await response.text(), /Setup required/);
+    }
   } finally { child.kill(); await exited; }
 });

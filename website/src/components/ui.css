@@ -1,0 +1,18 @@
+@layer components {
+  .ui-button { @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent bg-brand text-white font-semibold; font-size: 13px; min-height: 42px; padding: 10px 19px; line-height: 1.4; transition: background .18s, box-shadow .18s, transform .18s; }
+  .ui-button:hover { background: color-mix(in srgb, theme('colors.brand') 88%, black); }
+  .ui-button:active { transform: translateY(1px); }
+  .ui-button:disabled { opacity: .5; cursor: not-allowed; }
+  .ui-button[data-variant=outline] { @apply border-line bg-white text-ink; }
+  .ui-button[data-variant=outline]:hover { @apply bg-soft; }
+  .ui-button[data-variant=ghost] { @apply bg-transparent text-ink; }
+  .ui-button[data-variant=ghost]:hover { @apply bg-soft; }
+  .ui-button[data-size=icon] { width: 44px; height: 44px; padding: 0; }
+  .ui-button svg { flex-shrink: 0; pointer-events: none; }
+  .ui-input { @apply w-full min-w-0 rounded-lg border border-input bg-white text-ink; min-height: 42px; font-size: 14px; font-weight: 400; padding: 10px 12px; transition: border-color .18s, box-shadow .18s; }
+  .ui-input::placeholder { @apply text-muted; opacity: 1; }
+  .ui-input:focus-visible { outline: none !important; border-color: theme('colors.brand'); box-shadow: 0 0 0 3px theme('colors.brand / 12%'); }
+  .ui-input:disabled { opacity: .5; cursor: not-allowed; }
+  @media (max-width: 640px) { .ui-input { font-size: 16px; } .ui-button { min-height: 44px; } }
+}
+

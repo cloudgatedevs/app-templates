@@ -20,17 +20,20 @@ The template installs the published `@cloudgatedevs/cloudgate-app@^0.2.0` from n
 
 ## Design and motion
 
-The starter includes a complete example visual identity, responsive layouts, local photography and a self-hosted Manrope variable font. Colors and font families are configured in `tailwind.config.js`; component styling lives in `src/styles.css`. Replace the sample content and images for your app.
+The Clarity design uses a clean white canvas, blue actions, self-hosted Manrope, Phosphor icons and locally bundled generated photography. All colors and typography remain in Tailwind's theme configuration; there are no administrative theme controls.
 
-`src/components/Motion.jsx` provides scroll reveals and accessible native dialogs. `src/motion.css` defines page entry, staggered cards, dialog entry/exit and backdrop animation. The motion uses CSS and the browser without an extra animation package. Reduced-motion preferences disable transitions. Dialogs support Escape, outside click, keyboard focus containment, focus return and background scroll locking.
+The small Button and Input components adapt the free MIT-licensed ReUI primitives to React 18 and Tailwind 3; see `THIRD_PARTY_NOTICES.md`. No paid template code is included.
 
-The Website includes a responsive header, portfolio, case-study dialogs, studio/services, process, contact and footer sections. Sections reveal as they enter the viewport. The contact form only sends when a valid `VITE_CONTACT_ACTION` and Cloudgate connection are configured.
+`src/components/Motion.jsx` uses Motion for page entry/exit and scroll reveals. Native dialogs animate both their content and backdrop while preserving Escape, focus containment, focus return and scroll locking. Reduced-motion preferences remove movement. The shared motion duration is approximately 180–240ms for pages/dialogs and 420ms for scroll reveals.
+
+Cloudgate remains the default browser favicon. The Customer App also uses Cloudgate install icons. Application branding may still replace the default favicon through the SDK.
 
 ### Included assets
 
-Photos are bundled locally as WebP, sourced from [Unsplash](https://unsplash.com/license). No external image requests are needed at runtime. Source image identifiers:
+The `clarity-*.webp` images were generated for this visual direction and ship locally. The demo portrait is fictional; signed-in customers see their account initial. Older bundled photographs remain available for customization. Manrope is distributed under the SIL Open Font License in `public/fonts/OFL.txt`.
 
-- `interior.webp`: [source photo](https://images.unsplash.com/photo-1600210492486-724fe5c67fb0).
-- `coast.webp`: [source photo](https://images.unsplash.com/photo-1518837695005-2083093ee35b).
+The Website includes a responsive header, selected work, project dialogs, services, studio introduction and an animated contact dialog. The contact form submits only when Cloudgate and a valid `VITE_CONTACT_ACTION` are configured; otherwise it clearly reports that nothing was sent.
 
-[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) is distributed under the SIL Open Font License included in `public/fonts/OFL.txt`.
+## Cloudgate owner entry
+
+The footer Cloudgate logo links to `/backoffice`. Sign in with an owner account to return to the public app with the complete SDK bottom bar. Clicking it while already signed in as an owner returns directly to the app with the bar. Regular customers do not receive owner tools. This uses the released SDK and needs no package update.

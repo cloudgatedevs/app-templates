@@ -9,13 +9,14 @@
   "framework": "JavaScript / Vite",
   "devCommand": "npm install && npm run dev",
   "devPort": 3000,
-  "thumbnail": "",
+  "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/sso-public/preview-desktop.png",
   "demoUrl": "",
   "tags": [
     "sso",
     "oidc",
     "pkce",
-    "public"
+    "public",
+    "tailwind"
   ],
   "useCases": [
     "Partner sign-in integration",
@@ -26,7 +27,8 @@
     "State, nonce and signed ID token validation",
     "Tenant-specific issuer and account identity",
     "UserInfo and local sign-out",
-    "In-memory tokens; no client secret"
+    "In-memory tokens; no client secret",
+    "Responsive Tailwind UI with reduced-motion support"
   ],
   "optionalFeatures": [],
   "requirements": [
@@ -37,5 +39,8 @@
   ],
   "ownerAccess": "No owner tools. Sign-in authenticates the partner application user only.",
   "sdkPackage": "",
-  "previews": {}
+  "previews": {
+    "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/sso-public/preview-desktop.png",
+    "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/sso-public/preview-mobile.png"
+  }
 }

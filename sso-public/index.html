@@ -1,1 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer"><title>Cloudgate public sample</title></head><body><main><h1>Public application sample</h1><p>Authorization code + PKCE, without a client secret.</p><p id="status" role="status">Loading configuration…</p><button id="login" disabled>Sign in with Cloudgate</button><button id="validate" disabled>Refresh user information</button><button id="logout" disabled>Sign out of sample</button><pre id="profile"></pre><p>Reloading clears this sample’s in-memory tokens. Sign in again to continue.</p></main><script type="module" src="/main.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Cloudgate · Public application</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="app"></div>
+    <noscript>This application needs JavaScript to sign in with Cloudgate.</noscript>
+    <script type="module" src="/main.mjs"></script>
+  </body>
+</html>

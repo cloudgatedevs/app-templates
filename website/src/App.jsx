@@ -1,64 +1,84 @@
 import { useEffect, useRef, useState } from 'react';
-import { CloudgateOwnerAccess, CloudgateOwnerBar, useCloudgateApp } from '@cloudgatedevs/cloudgate-app/react';
+import { ArrowRight, ArrowUpRight, CheckCircle, List, X } from '@phosphor-icons/react';
+import { CloudgateOwnerAccess, CloudgateOwnerBar } from '@cloudgatedevs/cloudgate-app/react';
 import { cloudgate, configured } from './services/cloudgate';
-import { Modal, Reveal } from './components/Motion';
+import { Modal, Page, Reveal } from './components/Motion';
+import { Button, Input } from './components/ui';
+import { CloudgateAccess } from './components/CloudgateAccess';
 
-const work = [
-  { number: '01', name: 'The quiet kind', category: 'BRAND STRATEGY · IDENTITY', art: 'quiet', image: 'interior', alt: 'A considered living space filled with warm natural light', line: 'A thoughtful identity for a slower way of living.', story: 'A sense of calm, made tangible. An editorial identity with warm neutrals, generous space and a quietly confident voice.', services: ['Brand strategy', 'Visual identity', 'Art direction'] },
-  { number: '02', name: 'Out of office', category: 'DIGITAL DESIGN · EXPERIENCE', art: 'outside', image: 'coast', alt: 'A quiet ocean under a soft blue sky', line: 'A fresh perspective on finding your next adventure.', story: 'An invitation to step away from the ordinary. A fluid digital experience built around the simple pleasure of getting a little lost.', services: ['Digital strategy', 'Web design', 'Development'] },
-  { number: '03', name: 'Small hours', category: 'ART DIRECTION · PACKAGING', art: 'hours', line: 'Good company, shared tables and a memorable first impression.', story: 'A little warmth goes a long way. Expressive typography and a sunny palette bring an independent neighborhood gathering place to life.', services: ['Visual identity', 'Packaging', 'Art direction'] },
+const projects = [
+  { id: 'rivermere', name: 'Rivermere House', category: 'Brand & website', image: 'clarity-architecture', alt: 'Pale concrete and timber architecture in the afternoon sun', intro: 'A thoughtful identity for a different pace of life.', story: 'Warm materials, open spaces and a clear point of view. A considered brand and digital experience for a place that invites you to slow down.', services: ['Brand strategy', 'Visual identity', 'Web design'] },
+  { id: 'daily', name: 'Everyday Objects', category: 'Art direction & identity', image: 'clarity-objects', alt: 'A handmade ceramic vase and bowl in soft natural light', intro: 'Simple things. Beautifully considered.', story: 'An understated identity that gives the objects room to speak. Natural textures and a careful balance of type and space bring a small collection to life.', services: ['Art direction', 'Visual identity', 'Digital design'] },
 ];
-function Arrow({ diagonal = false, ...props }) { return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={diagonal ? 'M6 18 18 6M6 6h12v12' : 'M4 12h16m-7-7 7 7-7 7'}/></svg>; }
-function ProjectVisual({ item }) {
-  return <div className={`project-visual ${item.art}`}>
-    {item.image && <img src={`/images/${item.image}.webp`} alt={item.alt} width="1600" height="1066" loading="lazy"/>}
-    <span className="project-number">FORMA® — SELECTED WORK / {item.number}</span>
-    {item.art === 'quiet' && <span className="quiet-wordmark">The quiet<br/><em>kind.</em></span>}
-    {item.art === 'outside' && <span className="outside-wordmark">out of<br/><em>office.</em><small>GO A LITTLE FURTHER.</small></span>}
-    {item.art === 'hours' && <><span className="hours-caption">GOOD COMPANY.<br/>GREAT LITTLE MOMENTS.</span><span className="hours-poster"><small>YOUR NEIGHBORHOOD, A LITTLE WARMER.</small><strong>small<br/><em>hours</em><span>✳</span></strong><span>COME AS YOU ARE. STAY A LITTLE LONGER.</span></span></>}
-    <span className="project-view">View project <span><Arrow diagonal/></span></span>
-  </div>;
+const services = [
+  ['Brand strategy', 'A clear direction, grounded in who you are and what you want to change.'],
+  ['Visual identity', 'A distinctive, considered expression of your brand, down to the last detail.'],
+  ['Digital experiences', 'Thoughtful websites and apps that feel as good to use as they look.'],
+];
+
+function ContactForm({ close }) {
+  const [status, setStatus] = useState(''), [sending, setSending] = useState(false), [sent, setSent] = useState(false);
+  async function submit(event) {
+    event.preventDefault();
+    setStatus('');
+    const route = import.meta.env.VITE_CONTACT_ACTION;
+    if (!configured || !route || !/^\/[a-zA-Z0-9/_-]+$/.test(route)) {
+      setStatus('This sample form is not connected yet. You can reach us using the email link below.');
+      return;
+    }
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    setSending(true);
+    try { await cloudgate.gateway.post(route, values); setSent(true); }
+    catch { setStatus('Your message could not be sent. Please try again or contact us by email.'); }
+    finally { setSending(false); }
+  }
+  if (sent) return <div className="contact-success" role="status"><CheckCircle size={40} weight="light"/><h2 id="contact-title">Thank you for saying hello.</h2><p>Your message has been sent. We’ll be in touch soon.</p><Button onClick={close}>Back to the website</Button></div>;
+  return <form className="contact-form" onSubmit={submit}>
+    <h2 id="contact-title">Start a conversation</h2>
+    <p className="dialog-description">Tell us a bit about your project and we’ll get back to you soon.</p>
+    <div className="form-row"><label>Your name<Input name="name" autoComplete="name" placeholder="Enter your name" required maxLength={120}/></label><label>Email address<Input name="email" type="email" autoComplete="email" placeholder="Enter your email" required maxLength={254}/></label></div>
+    <label>How can we help?<textarea className="ui-input" name="message" placeholder="Tell us about your project, goals or any questions." required rows={4} maxLength={4000}/></label>
+    {status && <p className="form-status" role="status">{status} <a href="mailto:hello@example.com">hello@example.com</a></p>}
+    <div className="dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send enquiry'}</Button></div>
+  </form>;
 }
 
 export function App() {
-  const [menu, setMenu] = useState(false), [selected, setSelected] = useState(null);
-  const [status, setStatus] = useState(''), [sending, setSending] = useState(false);
-  const { profile } = useCloudgateApp();
+  const [menu, setMenu] = useState(false), [selected, setSelected] = useState(null), [contact, setContact] = useState(false);
   const menuToggle = useRef(null);
   useEffect(() => {
-    const escape = event => {
-      if (event.key === 'Escape' && menu) {
-        setMenu(false);
-        menuToggle.current?.focus();
-      }
-    };
+    const escape = event => { if (event.key === 'Escape' && menu) { setMenu(false); menuToggle.current?.focus(); } };
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
   }, [menu]);
-  if (/^\/backoffice\/?$/.test(location.pathname)) return <CloudgateOwnerAccess />;
-  const submit = async event => {
-    event.preventDefault(); setStatus('');
-    const route = import.meta.env.VITE_CONTACT_ACTION;
-    if (!configured || !route || !/^\/[a-zA-Z0-9/_-]+$/.test(route)) { setStatus('This contact form is not connected yet. Please contact us using the email link.'); return; }
-    const values = Object.fromEntries(new FormData(event.currentTarget)); const form = event.currentTarget;
-    setSending(true);
-    try { await cloudgate.gateway.post(route, values); setStatus('Thank you. Your message has been sent.'); form.reset(); }
-    catch { setStatus('Your message could not be sent. Please try again or contact us by email.'); }
-    finally { setSending(false); }
-  };
+  if (/^\/backoffice\/?$/.test(location.pathname)) return <CloudgateOwnerAccess/>;
+  const openContact = () => { if (menu) menuToggle.current?.focus(); setMenu(false); setContact(true); };
   return <div className="studio-site">
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header"><a className="brand" href="#home" aria-label="Forma home">forma<span>®</span></a><span className="header-tagline">INDEPENDENT MINDS.<br/>DISTINCTIVE DESIGN.</span><button ref={menuToggle} className="menu-toggle" aria-expanded={menu} aria-controls="site-navigation" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}<span>{menu ? '−' : '+'}</span></button><nav id="site-navigation" data-open={menu} aria-label="Main navigation">{[['work','Selected work'],['about','The studio'],['contact','Let’s talk']].map(([id,label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}{id === 'contact' && <Arrow diagonal/>}</a>)}</nav></header>
-    {!configured && <p className="preview-note text-ink/60">WEBSITE TEMPLATE <span>/</span> Sample studio & projects</p>}
+    <header className="site-header site-container" id="home">
+      <a className="brand" href="#home" aria-label="Forma home">forma</a>
+      <button ref={menuToggle} className="menu-toggle icon-button" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="site-navigation" onClick={() => setMenu(!menu)}>{menu ? <X size={22}/> : <List size={22}/>}</button>
+      <nav id="site-navigation" data-open={menu} aria-label="Main navigation">
+        {[['work','Work'],['services','Services'],['about','About']].map(([id,label]) => <a key={id} href={'#' + id} onClick={() => setMenu(false)}>{label}</a>)}
+        <Button onClick={openContact}>Let’s talk</Button>
+      </nav>
+    </header>
     <main id="main" tabIndex={-1}>
-      <section id="home" className="hero page-motion"><div className="hero-top"><p className="eyebrow"><span className="status-dot"/> SMALL STUDIO. BIG PICTURE.</p><span className="hero-location">Thoughtful by nature.<br/>Independent by design.</span></div><h1>Ideas with<br/>a point of <em>view.</em><span className="hero-asterisk" aria-hidden="true">✳</span></h1><div className="hero-bottom"><span className="hero-index">(01 — 03)</span><p>We shape brands and digital experiences<br/>with clarity, character and a little feeling.</p><a className="circle-link" href="#work" aria-label="Explore our work"><Arrow/></a></div></section>
-      <section className="work-section" id="work"><div className="section-header"><h2>Selected work <span>(03)</span></h2><p>Good people. Thoughtful projects.</p></div><div className="work-grid">{work.map(item => <Reveal as="article" className={`project project-${item.art}`} key={item.number}><button className="project-art" onClick={() => setSelected(item)} aria-haspopup="dialog" aria-label={`Read about ${item.name}`}><ProjectVisual item={item}/></button><div className="project-caption"><h3>{item.name}</h3><span>{item.category}</span></div></Reveal>)}</div></section>
-      <Reveal as="section" className="about-section" id="about"><div className="section-label"><span>01 / THE STUDIO</span><span className="studio-symbol" aria-hidden="true">✳</span></div><div><h2>Good design starts<br/>with a better<br/><em>conversation.</em></h2><div className="about-copy"><p>We’re a small, independent studio for people with a point of view. Curious minds, clear thinking and a shared belief that the details make the difference.</p><p>From the first question to the final flourish, we work closely with you to make something that feels unmistakably yours.</p></div><div className="services">{['Brand strategy','Visual identity','Digital experiences','Creative direction'].map((service,index) => <div key={service}><span>0{index+1}</span><h3>{service}</h3><Arrow diagonal/></div>)}</div></div></Reveal>
-      <Reveal as="section" className="approach-section"><p className="eyebrow">HOW WE GET THERE</p><h2>A considered process.<br/><em>A distinctive outcome.</em></h2><div className="approach-grid">{[['01','Find the story','We ask, listen and get to the heart of what makes your idea worth sharing.'],['02','Give it shape','We explore a clear creative direction, then build a visual world around it.'],['03','Make it real','We refine the details and bring everything together, ready for the world.']].map(([number,title,copy]) => <div key={number}><span>{number}</span><h3>{title}</h3><p>{copy}</p></div>)}</div></Reveal>
-      <Reveal as="section" className="contact-section" id="contact"><div><p className="eyebrow"><span className="status-dot"/> THE NEXT GOOD THING STARTS HERE</p><h2>Something<br/>on your <em>mind?</em></h2><a className="email-link" href="mailto:hello@example.com">hello@example.com <Arrow diagonal/></a><p className="contact-note">A new idea, a fresh perspective, or simply a hello.<br/>We’d love to hear it.</p></div><form onSubmit={submit}><p className="form-intro">Tell us a little about your project.</p><div className="form-row"><div><label htmlFor="name">Your name</label><input id="name" name="name" autoComplete="name" placeholder="Alex Morgan" required maxLength={120}/></div><div><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" placeholder="alex@company.com" required maxLength={254}/></div></div><label htmlFor="message">What are you thinking?</label><textarea id="message" name="message" placeholder="A little about your idea, timeline, and what you have in mind…" required rows={4} maxLength={4000}/><button type="submit" disabled={sending}>{sending ? 'Sending…' : 'Start a conversation'}<Arrow diagonal/></button>{status && <p className="form-status" role="status">{status}</p>}</form></Reveal>
+      <Page transitionKey="website">
+        <section className="hero site-container" aria-labelledby="hero-title">
+          <div className="hero-copy"><p className="eyebrow">Independent digital studio</p><h1 id="hero-title">Good ideas.<br/>Beautifully built.</h1><p className="hero-description">Thoughtful websites and digital experiences<br className="desktop-break"/> for ambitious brands.</p><div className="hero-actions"><a className="ui-button" href="#work">Explore our work</a><a className="quiet-link" href="#about">Meet the studio</a></div></div>
+          <button className="hero-project" onClick={() => setSelected(projects[0])} aria-label="Read about Rivermere House"><img src="/images/clarity-interior.webp" alt="An oak table and ceramic vase beside a sunlit studio window" width="1510" height="1041" fetchpriority="high"/><span className="hero-caption"><strong>Rivermere House</strong><span>Brand and website</span><ArrowUpRight size={21}/></span></button>
+        </section>
+        <div className="client-strip site-container" aria-label="Selected clients">{['Aster','Brightwell','Northlake','Canopy','Field & Co.'].map(name => <span key={name}>{name}</span>)}</div>
+        <section className="work-section site-container" id="work"><div className="section-heading"><h2>Selected work</h2><a className="quiet-link" href="#projects">View all work <ArrowRight size={18}/></a></div><div className="work-grid" id="projects">{projects.map((item,index) => <Reveal as="article" key={item.id} delay={index * .06}><button className="project-art" onClick={() => setSelected(item)} aria-label={'Read about ' + item.name}><img src={'/images/' + item.image + '.webp'} alt={item.alt} width="1586" height="992" loading="lazy"/><span className="project-open"><ArrowUpRight size={22}/></span></button><div className="project-caption"><div><h3>{item.name}</h3><p>{item.category}</p></div><span className="project-index">0{index + 1}</span></div></Reveal>)}</div></section>
+        <section className="services-section" id="services"><div className="site-container"><Reveal className="section-intro"><p className="eyebrow">What we do</p><h2>Clear thinking.<br/>Careful execution.</h2><p>From the first conversation to the finishing touches,<br className="desktop-break"/> we make every part work together.</p></Reveal><div className="services-grid">{services.map(([title,copy],index) => <Reveal as="article" key={title} delay={index * .06}><span className="service-index">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></Reveal>)}</div></div></section>
+        <Reveal as="section" className="about-section site-container" id="about"><div><p className="eyebrow">Meet the studio</p><h2>A small team.<br/>A shared point of view.</h2></div><div className="about-copy"><p>We’re an independent studio for people with ideas worth bringing to life. Curious minds, clear thinking and a shared belief that the details make the difference.</p><p>We work closely with you to create something considered, useful and unmistakably yours.</p><button className="quiet-link" onClick={openContact}>Get to know us <ArrowRight size={18}/></button></div></Reveal>
+        <Reveal as="section" className="contact-section site-container" id="contact"><div><p className="eyebrow">Something in mind?</p><h2>Let’s make it happen.</h2><p>A new idea, a fresh perspective, or simply a hello.</p></div><Button onClick={openContact}>Start a conversation <ArrowUpRight size={18}/></Button></Reveal>
+      </Page>
     </main>
-    <footer className="site-footer"><div className="footer-top"><a href="#home" className="brand">forma<span>®</span></a><p>Thoughtfully made.<br/>Always evolving.</p><a className="back-top" href="#home">Back to top <Arrow diagonal/></a></div><div className="footer-bottom"><span>INDEPENDENT DESIGN STUDIO</span><span>GOOD THINGS TAKE FORMA.</span><a href="/backoffice">{profile ? 'Owner access' : 'Owner sign-in'} ↗</a></div></footer>
-    <CloudgateOwnerBar />
-    <Modal open={!!selected} onClose={() => setSelected(null)} titleId="project-title" className="project-dialog">{selected && <><ProjectVisual item={selected}/><div className="project-body"><p className="eyebrow">SELECTED WORK / {selected.number}</p><h2 id="project-title">{selected.name}</h2><p className="project-lead">{selected.line}</p><p className="project-detail">{selected.story} This sample project illustrates a case study; replace it with your own work and story.</p><div className="project-services"><span>THE SCOPE</span><div>{selected.services.map(service => <span key={service}>{service}</span>)}</div></div><a href="#contact" className="project-cta" onClick={() => setSelected(null)}>Have something in mind? <Arrow diagonal/></a></div></>}</Modal>
+    <footer className="site-footer site-container"><div><a className="brand" href="#home">forma</a><p>Good ideas deserve good design.</p></div><div className="footer-links"><a href="mailto:hello@example.com">hello@example.com</a><CloudgateAccess/></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Forma studio</span><span>Sample studio & projects</span><a href="#home">Back to top <ArrowUpRight size={14}/></a></div></footer>
+    <CloudgateOwnerBar/>
+    <Modal open={contact} onClose={() => setContact(false)} titleId="contact-title" className="contact-dialog">{close => contact && <ContactForm close={close}/>}</Modal>
+    <Modal open={!!selected} onClose={() => setSelected(null)} titleId="project-title" className="project-dialog">{close => selected && <><img className="project-dialog-image" src={'/images/' + selected.image + '.webp'} alt={selected.alt}/><div className="project-body"><p className="eyebrow">{selected.category}</p><h2 id="project-title">{selected.name}</h2><p className="project-lead">{selected.intro}</p><p className="project-detail">{selected.story}</p><div className="project-services">{selected.services.map(service => <span key={service}>{service}</span>)}</div><p className="sample-note">A sample project from the Forma collection.</p><Button variant="outline" onClick={close}>Back to selected work <ArrowRight size={18}/></Button></div></>}</Modal>
   </div>;
 }
