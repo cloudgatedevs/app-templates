@@ -1,0 +1,40 @@
+# SSO Server Application
+
+A self-contained tenant-specific Cloudgate OIDC integration starter. Uses authorization code + S256 PKCE, state, nonce, signed ID-token verification and UserInfo subject matching. There is no automatic partner registration or tenant enablement.
+
+## Start
+
+Use Node.js 24 or later. From this folder:
+
+```powershell
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
+
+The app opens on port 3000 with sign-in disabled until configured. Cloudgate's hosted development preview can proxy that port over HTTPS. For direct local sign-in, set `TLS_CERT` and `TLS_KEY` to trusted localhost PEM files and open `https://localhost:3000`. Setup-only HTTP previews do not authenticate users.
+
+## Connect your tenant
+
+1. Open the intended tenant's **SSO Setup** and enable SSO.
+2. Create and enable a **Server application** partner. Approve `openid`, `email` and `profile`.
+3. Register the exact HTTPS callback, e.g. `https://localhost:3000/callback` or your hosted preview origin plus `/callback`.
+4. Configure `.env` with the exact numeric tenant issuer (`https://api.cloudgate.dev/idp-oidc/104`, replacing 104) and that partner's client ID. Do not use the discovery URL as the issuer or add a trailing slash.
+5. Set `OIDC_CLIENT_SECRET` to the one-time secret and `APP_ORIGIN` to the exact HTTPS origin (without `/callback`). Generate a random session signing secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and set `SESSION_SECRET`.
+6. Restart. Tokens and credentials remain on the server; the browser receives an HTTP-only secure session cookie.
+
+## Hosting
+
+**This starter needs a persistent Node.js server. Cloudgate's static web-app Publish action cannot host it.** Use Cloudgate's workspace for development and deploy to a Node.js host for production. `npm run build` checks server syntax only; it deliberately produces no static `dist` containing server code or credentials. Start the deployed app with `npm start`.
+
+Terminate TLS directly using `TLS_CERT`/`TLS_KEY`, or place it behind a trusted HTTPS reverse proxy. Set `TRUST_PROXY_HOPS` only to the actual trusted hop count, ensure the proxy overwrites forwarding headers, and prevent direct untrusted access to the Node port. `APP_ORIGIN` must be the external HTTPS origin. The default MemoryStore is a single-process demonstration: replace it with a shared store such as Redis before production, and add appropriate session expiry/revalidation and rate limits.
+
+**Validate current access** uses authenticated introspection. Signing out clears this application's session only.
+
+## Identity and validation
+
+Identify accounts using `(iss, sub)`, never just email or an identity number. Both tenant SSO and this partner must be enabled; the client belongs only to its registered tenant. Cloudgate handles login/MFA and may reuse an existing IdpUser browser session. No refresh tokens are requested; sign in again when tokens expire.
+
+Disabling a tenant/partner or rotating its secret invalidates Cloudgate grants, but an independent partner session must also expire or revalidate. Keep authorization codes, tokens and credentials out of server/proxy logs.
+
+Run `npm test` for protocol checks using a simulated provider with real RSA signatures. Live acceptance requires your own registration: check sign-in, session reuse, wrong-tenant rejection, disabled-partner rejection, and local sign-out. Credentials and certificates are excluded from Git. No demo deployment or screenshot is claimed in the catalog.

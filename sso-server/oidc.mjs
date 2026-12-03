@@ -1,0 +1,45 @@
+import * as oidc from 'openid-client';
+
+export function validateSettings(issuer, clientId, callback) {
+  const authority = new URL(issuer);
+  const redirect = new URL(callback);
+  if (authority.protocol !== 'https:' || !/^\/idp-oidc\/[1-9]\d*$/.test(authority.pathname) || authority.search || authority.hash || authority.username || authority.password)
+    throw new Error('Use the exact tenant issuer: https://API/idp-oidc/NUMERIC_ID (no trailing slash).');
+  const tenant = authority.pathname.split('/').at(-1);
+  if (!clientId?.startsWith(`idp-${tenant}-`)) throw new Error('Client ID must belong to the configured tenant.');
+  if (redirect.protocol !== 'https:' || redirect.username || redirect.password || redirect.search || redirect.hash || redirect.pathname !== '/callback')
+    throw new Error('Register an exact HTTPS callback ending in /callback.');
+  return { issuer: authority.href, clientId, callback: redirect.href };
+}
+
+export async function connect(settings, secret) {
+  const config = await oidc.discovery(new URL(settings.issuer), settings.clientId,
+    { id_token_signed_response_alg: 'RS256' }, secret ? oidc.ClientSecretBasic(secret) : oidc.None());
+  // Verify the ID token signature against discovery/JWKS as well as protocol claims.
+  oidc.enableNonRepudiationChecks(config);
+  return config;
+}
+
+export async function begin(config, settings) {
+  const transaction = { verifier: oidc.randomPKCECodeVerifier(), state: oidc.randomState(), nonce: oidc.randomNonce(),
+    created: Date.now(), issuer: settings.issuer, clientId: settings.clientId, callback: settings.callback };
+  const url = oidc.buildAuthorizationUrl(config, { redirect_uri: settings.callback, scope: 'openid email profile',
+    state: transaction.state, nonce: transaction.nonce, code_challenge_method: 'S256',
+    code_challenge: await oidc.calculatePKCECodeChallenge(transaction.verifier) });
+  return { transaction, url };
+}
+
+export async function finish(config, settings, transaction, callbackUrl) {
+  const url = new URL(callbackUrl);
+  if (!transaction || transaction.issuer !== settings.issuer || transaction.clientId !== settings.clientId ||
+      transaction.callback !== settings.callback || !Number.isFinite(transaction.created) ||
+      !transaction.state || !transaction.nonce || !transaction.verifier || Date.now() - transaction.created > 5 * 60_000 ||
+      transaction.created > Date.now() || url.origin + url.pathname !== settings.callback)
+    throw new Error('Login expired or belongs to a different tenant/client. Start again.');
+  const tokens = await oidc.authorizationCodeGrant(config, url, { expectedState: transaction.state,
+    expectedNonce: transaction.nonce, pkceCodeVerifier: transaction.verifier, idTokenExpected: true });
+  const claims = tokens.claims();
+  const user = await oidc.fetchUserInfo(config, tokens.access_token, claims.sub);
+  return { tokens, user, account: { issuer: claims.iss, subject: claims.sub },
+    expiresAt: Math.min(claims.exp * 1000, Date.now() + (tokens.expires_in ?? 300) * 1000) };
+}

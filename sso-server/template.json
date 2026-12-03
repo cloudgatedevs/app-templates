@@ -1,0 +1,41 @@
+{
+  "id": "sso-server",
+  "name": "SSO Server Application",
+  "version": "1.0.0",
+  "folder": "sso-server",
+  "templateType": "website",
+  "audience": "Developers integrating a partner application with tenant-specific Cloudgate SSO",
+  "description": "Confidential OIDC sample with server-side sessions and a client secret. Requires a Node.js host; not a static Cloudgate deployment.",
+  "framework": "Node.js / Express",
+  "devCommand": "npm install && npm run dev",
+  "devPort": 3000,
+  "thumbnail": "",
+  "demoUrl": "",
+  "tags": [
+    "sso",
+    "oidc",
+    "pkce",
+    "server"
+  ],
+  "useCases": [
+    "Partner sign-in integration",
+    "Tenant-isolated identity integration"
+  ],
+  "features": [
+    "Authorization code with S256 PKCE",
+    "State, nonce and signed ID token validation",
+    "Tenant-specific issuer and account identity",
+    "UserInfo and local sign-out",
+    "Server-only secrets and token introspection"
+  ],
+  "optionalFeatures": [],
+  "requirements": [
+    "Node.js 24 or later",
+    "Enabled SSO and an enabled partner registration in the same tenant",
+    "Exact HTTPS callback URL and approved openid/email/profile scopes",
+    "External Node.js host for production; Cloudgate static publishing cannot run this server"
+  ],
+  "ownerAccess": "No owner tools. Sign-in authenticates the partner application user only.",
+  "sdkPackage": "",
+  "previews": {}
+}

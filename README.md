@@ -1,6 +1,6 @@
 # Cloudgate App Templates
 
-Three focused starting points for Cloudgate. Templates are optional; custom projects
+Product starters and SSO integration examples for Cloudgate. Templates are optional; custom projects
 can start from scratch and use any suitable SDK.
 
 | Template | Primary users | Included | SDK |
@@ -8,6 +8,18 @@ can start from scratch and use any suitable SDK.
 | [Business Workspace](react-template/) | Staff and operators | Sign-in, workspace navigation, people, media, branding and notifications | Business SDK |
 | [Customer App](customer-app/) | Customers and members | Mobile navigation, browsing, accounts, PWA install and offline fallback | Lightweight App SDK |
 | [Website](website/) | Public visitors | Portfolio/business pages, projects, contact connection point and separate owner access | Lightweight App SDK |
+
+## SSO integration starters
+
+| Template | Client type | Hosting |
+| --- | --- | --- |
+| [SSO Public Application](sso-public/) | Browser client, no secret, authorization code + PKCE | HTTPS static hosting, including Cloudgate |
+| [SSO Server Application](sso-server/) | Confidential client, server-side secret/session, authorization code + PKCE | Node.js host; Cloudgate static publishing cannot run this server |
+
+Each SSO folder is independent and includes its own lockfile, environment example,
+protocol tests and setup instructions. Both require an enabled tenant/partner registration.
+Use Node.js 24+. These integration starters do not include owner tools or the business SDK.
+Run `node --test tests/sso-templates.test.mjs` from this repository for catalog and startup checks.
 
 Shops, LMS, dashboards, portfolios and wedding RSVP are use cases, not extra template
 types or complete bundled products. Build their data, workflows, screens and permissions
@@ -24,7 +36,7 @@ navigation remains visible independently of the owner bar.
 
 ## Develop and verify
 
-Each folder is self-contained: copy `.env.example` to `.env`, configure public Cloudgate
+Each product starter folder is self-contained: copy `.env.example` to `.env`, configure public Cloudgate
 settings, then run `npm ci`, `npm run dev` and `npm run build`. Static hosting must
 serve `index.html` for routes including `/backoffice`. Do not put secrets in VITE values.
 Run `npm test` after installing Playwright Chromium (`npx playwright install chromium`).
