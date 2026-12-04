@@ -56,6 +56,12 @@ try {
     if (returning) {
       login = await finish(config, settings, transaction, callbackUrl);
       render('success');
+    } else if (location.pathname === '/login') {
+      history.replaceState(null, '', '/');
+      render('redirecting');
+      const { transaction, url } = await begin(config, settings);
+      sessionStorage.setItem(transactionKey, JSON.stringify(transaction));
+      location.assign(url.href);
     } else render('ready');
   }
 } catch { failure(); }

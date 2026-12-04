@@ -15,7 +15,7 @@ const values = { VITE_OIDC_ISSUER: issuer, VITE_OIDC_CLIENT_ID: clientId, VITE_C
 for (const [key, value] of Object.entries(values)) process.env[key] = value;
 await build({ envDir: testRoot, build: testBuild, logLevel: 'warn' });
 for (const key of Object.keys(values)) delete process.env[key];
-const server = await preview({ envDir: testRoot, build: testBuild, preview: { host: '127.0.0.1', port: 33142, strictPort: true } });
+const server = await preview({ configFile: false, envDir: testRoot, build: testBuild, preview: { host: '127.0.0.1', port: 33142, strictPort: true } });
 const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) });
 try {
   const context = await browser.newContext();
@@ -88,6 +88,10 @@ try {
   await page.getByRole('button', { name: 'Refresh user information' }).click();
   await page.getByText('Connection issue', { exact: true }).waitFor();
   assert.equal(await page.locator('.account-summary').count(), 0);
+  await page.goto(origin + '/login');
+  await page.getByRole('heading', { name: 'Simulated Cloudgate sign-in' }).waitFor();
+  assert.equal(authorization.searchParams.get('client_id'), clientId);
+  assert.ok(authorization.searchParams.get('state'));
   assert.deepEqual(errors, []);
   console.log('PASS public SSO: responsive UI, PKCE callback, signed identity, UserInfo refresh, local logout, nonce rejection and access failure recovery. Evidence: ' + testRoot);
 } finally {
