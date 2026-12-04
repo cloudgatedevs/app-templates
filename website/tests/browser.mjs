@@ -164,7 +164,7 @@ try {
   assert.ok(await userPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Owner controls fit the mobile template');
   assert.equal(await ownerBar.getByRole('button',{name:'Developer workspace',exact:true}).isVisible(),true);
   if (mobile) { const publicNav = await userPage.locator('.bottom-nav').boundingBox(); const tools = await ownerBar.boundingBox(); assert.ok(publicNav.y + publicNav.height <= tools.y + 1, 'Customer navigation stays above owner controls'); }
-  await userPage.screenshot({path:'preview-owner.png',animations:'disabled'});
+  await userPage.screenshot({path:join(testRoot,'owner-tools.png'),animations:'disabled'});
   await userPage.getByRole('button',{name:'My account: Alex',exact:true}).click();
   await userPage.getByRole('menuitem',{name:'Sign out',exact:true}).click(); await ownerBar.waitFor({state:'hidden'});
   assert.deepEqual(errors,[]); await context.close();
