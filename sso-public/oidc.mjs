@@ -3,16 +3,32 @@ import * as oidc from 'openid-client';
 export function validateSettings(issuer, clientId, callback) {
   const authority = new URL(issuer);
   const redirect = new URL(callback);
-  if (authority.protocol !== 'https:' || !/^\/idp-oidc\/[1-9]\d*$/.test(authority.pathname) || authority.search || authority.hash || authority.username || authority.password)
-    throw new Error('Use the exact tenant issuer: https://API/idp-oidc/NUMERIC_ID (no trailing slash).');
+  if (authority.protocol !== 'https:' || !/^\/idp-oidc\/(?:[1-9]\d*|by-name\/[A-Za-z0-9][A-Za-z0-9_-]*)$/.test(authority.pathname) || authority.search || authority.hash || authority.username || authority.password)
+    throw new Error('Use https://API/idp-oidc/by-name/TENANCY_NAME or the numeric tenant issuer (no trailing slash).');
   const tenant = authority.pathname.split('/').at(-1);
-  if (!clientId?.startsWith(`idp-${tenant}-`)) throw new Error('Client ID must belong to the configured tenant.');
+  if (!clientId || (!authority.pathname.includes('/by-name/') && !clientId.startsWith(`idp-${tenant}-`))) throw new Error('Client ID must belong to the configured tenant.');
   if (redirect.protocol !== 'https:' || redirect.username || redirect.password || redirect.search || redirect.hash || redirect.pathname !== '/callback')
     throw new Error('Register an exact HTTPS callback ending in /callback.');
   return { issuer: authority.href, clientId, callback: redirect.href };
 }
 
+export async function resolveIssuer(settings, fetchDocument = fetch) {
+  const configured = new URL(settings.issuer);
+  if (!configured.pathname.includes('/by-name/')) return settings.issuer;
+  const response = await fetchDocument(configured.href + '/.well-known/openid-configuration', {
+    redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(10_000)
+  });
+  if (!response.ok) throw new Error('Tenancy name was not found or SSO is disabled.');
+  const document = await response.json();
+  const canonical = new URL(document.issuer);
+  if (canonical.origin !== configured.origin || canonical.pathname.includes('/by-name/'))
+    throw new Error('Name discovery returned an unexpected issuer.');
+  return validateSettings(canonical.href, settings.clientId, settings.callback).issuer;
+}
+
 export async function connect(settings, secret) {
+  // Resolve the friendly name first, then perform standard discovery with exact issuer checks.
+  settings.issuer = await resolveIssuer(settings);
   const config = await oidc.discovery(new URL(settings.issuer), settings.clientId,
     { id_token_signed_response_alg: 'RS256' }, secret ? oidc.ClientSecretBasic(secret) : oidc.None());
   // Verify the ID token signature against discovery/JWKS as well as protocol claims.

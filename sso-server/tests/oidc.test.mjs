@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import * as oidc from 'openid-client';
-import { validateSettings, begin, finish } from '../oidc.mjs';
+import { validateSettings, resolveIssuer, begin, finish } from '../oidc.mjs';
 const settings = validateSettings('https://issuer.example/idp-oidc/42', 'idp-42-example', 'https://localhost:5443/callback');
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'test', alg: 'RS256', use: 'sig' };
@@ -72,4 +72,21 @@ test('rejects missing, stale, incomplete and cross-tenant transactions before ex
     { ...f.transaction, issuer: 'https://issuer.example/idp-oidc/43' }, { ...f.transaction, nonce: '' },
     { ...f.transaction, created: undefined }]) await assert.rejects(finish(f.config, settings, transaction, f.callback));
   assert.equal(f.exchanges(), 0);
+});
+
+test('tenancy name resolves to the canonical issuer for the registered client', async () => {
+  const named = validateSettings('https://issuer.example/idp-oidc/by-name/lakehouse', settings.clientId, settings.callback);
+  const issuer = await resolveIssuer(named, async (url, options) => {
+    assert.equal(url, named.issuer + '/.well-known/openid-configuration');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.credentials, 'omit');
+    return json({ issuer: settings.issuer });
+  });
+  assert.equal(issuer, settings.issuer);
+});
+test('name resolution rejects another tenant, origin, alias issuer or disabled tenant', async () => {
+  const named = validateSettings('https://issuer.example/idp-oidc/by-name/lakehouse', settings.clientId, settings.callback);
+  for (const issuer of ['https://issuer.example/idp-oidc/43', 'https://evil.example/idp-oidc/42', named.issuer])
+    await assert.rejects(resolveIssuer(named, async () => json({ issuer })));
+  await assert.rejects(resolveIssuer(named, async () => new Response(null, { status: 404 })));
 });

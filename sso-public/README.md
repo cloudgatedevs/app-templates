@@ -45,3 +45,26 @@ This starter uses the Clarity design shared with the Website and Customer App te
 Vite compiles Tailwind during development and production builds. `npm test` covers protocol validation plus presentation safety and recovery states.
 
 Run `npm run test:browser` for the end-to-end browser flow against a simulated HTTPS provider (no real account). Install a Playwright browser first, or use `$env:PLAYWRIGHT_CHANNEL='chrome'` with an existing Chrome installation.
+
+## Configure by tenancy name
+
+After deploying tenancy-name discovery support, you can set `OIDC_ISSUER` (server)
+or `VITE_OIDC_ISSUER` (public) to `https://api.cloudgate.dev/idp-oidc/by-name/lakehouse`.
+Replace `lakehouse` with the exact tenancy name. No numeric tenant ID is needed in
+this configuration. Client IDs and secrets remain unchanged.
+
+SSO Setup supplies the name-based discovery URL:
+`https://api.cloudgate.dev/idp-oidc/by-name/lakehouse/.well-known/openid-configuration`.
+This is a discovery alias, not a new token issuer. These samples resolve its `issuer`,
+check the same API origin and the client's tenant, then run normal OIDC discovery
+and issuer validation against that canonical issuer. Other OIDC clients should use
+the returned canonical `issuer`; do not disable their issuer validation to use an alias.
+Tokens, account identifiers and protocol endpoints keep their stable numeric issuer.
+
+Unknown, inactive or SSO-disabled tenants cannot resolve by name. A tenancy rename
+requires updating name-based configuration; existing numeric issuer configuration
+continues working. If a name is reassigned to another tenant, the old client's tenant
+check fails. Name resolution does not grant partner access or bypass authentication.
+
+The API change must be deployed before switching a local app that points at the live
+API to the name-based URL. Existing local `.env` files are left intact for this reason.

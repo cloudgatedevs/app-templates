@@ -44,3 +44,26 @@ Run `npm test` for protocol checks using a simulated provider with real RSA sign
 This starter uses the Clarity design shared with the Website and Customer App templates: local Manrope typography, Cloudgate branding, Phosphor icons, and Tailwind CSS. Edit `tailwind.config.js` for colors/fonts, `style.css` for layout and motion, and `ui.mjs` for presentation. Page and disclosure transitions respect reduced-motion preferences. Setup, connecting, signed-in, validation, and recovery states use the same interface. Account details are collapsed by default and never include tokens.
 
 Run `npm run build:css` after styling changes (`npm run dev` also runs it). The compiled `public/styles.css` is included so `npm start` works with production-only dependencies; regenerate it before committing style changes. The server uses a same-origin asset policy and needs no browser JavaScript.
+
+## Configure by tenancy name
+
+After deploying tenancy-name discovery support, you can set `OIDC_ISSUER` (server)
+or `VITE_OIDC_ISSUER` (public) to `https://api.cloudgate.dev/idp-oidc/by-name/lakehouse`.
+Replace `lakehouse` with the exact tenancy name. No numeric tenant ID is needed in
+this configuration. Client IDs and secrets remain unchanged.
+
+SSO Setup supplies the name-based discovery URL:
+`https://api.cloudgate.dev/idp-oidc/by-name/lakehouse/.well-known/openid-configuration`.
+This is a discovery alias, not a new token issuer. These samples resolve its `issuer`,
+check the same API origin and the client's tenant, then run normal OIDC discovery
+and issuer validation against that canonical issuer. Other OIDC clients should use
+the returned canonical `issuer`; do not disable their issuer validation to use an alias.
+Tokens, account identifiers and protocol endpoints keep their stable numeric issuer.
+
+Unknown, inactive or SSO-disabled tenants cannot resolve by name. A tenancy rename
+requires updating name-based configuration; existing numeric issuer configuration
+continues working. If a name is reassigned to another tenant, the old client's tenant
+check fails. Name resolution does not grant partner access or bypass authentication.
+
+The API change must be deployed before switching a local app that points at the live
+API to the name-based URL. Existing local `.env` files are left intact for this reason.
