@@ -6,7 +6,13 @@ export function validateSettings(issuer, clientId, callback) {
   if (authority.protocol !== 'https:' || !/^\/idp-oidc\/(?:[1-9]\d*|by-name\/[A-Za-z0-9][A-Za-z0-9_-]*)$/.test(authority.pathname) || authority.search || authority.hash || authority.username || authority.password)
     throw new Error('Use https://API/idp-oidc/by-name/TENANCY_NAME or the numeric tenant issuer (no trailing slash).');
   const tenant = authority.pathname.split('/').at(-1);
-  if (!clientId || (!authority.pathname.includes('/by-name/') && !clientId.startsWith(`idp-${tenant}-`))) throw new Error('Client ID must belong to the configured tenant.');
+  // New IDs contain the tenancy name at creation; legacy IDs contain its number.
+  // Ownership is enforced by Cloudgate's stored client policy, not this label.
+  if (typeof clientId !== 'string' || !clientId.startsWith('idp-') || clientId.trim() !== clientId)
+    throw new Error('Use the Client ID from Cloudgate SSO Setup.');
+  const legacyTenant = /^idp-([1-9]\d*)-/.exec(clientId)?.[1];
+  if (legacyTenant && !authority.pathname.includes('/by-name/') && legacyTenant !== tenant)
+    throw new Error('Client ID must belong to the configured tenant.');
   if (redirect.protocol !== 'https:' || redirect.username || redirect.password || redirect.search || redirect.hash || redirect.pathname !== '/callback')
     throw new Error('Register an exact HTTPS callback ending in /callback.');
   return { issuer: authority.href, clientId, callback: redirect.href };

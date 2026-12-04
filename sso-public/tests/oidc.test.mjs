@@ -90,3 +90,14 @@ test('name resolution rejects another tenant, origin, alias issuer or disabled t
     await assert.rejects(resolveIssuer(named, async () => json({ issuer })));
   await assert.rejects(resolveIssuer(named, async () => new Response(null, { status: 404 })));
 });
+
+test('tenancy-name client IDs work with numeric and name-based discovery, including after a rename', async () => {
+  const clientId = 'idp-lakehouse-aabbcc';
+  assert.equal(validateSettings(settings.issuer, clientId, settings.callback).clientId, clientId);
+  for (const name of ['lakehouse', 'renamed-tenant']) {
+    const named = validateSettings('https://issuer.example/idp-oidc/by-name/' + name, clientId, settings.callback);
+    assert.equal(await resolveIssuer(named, async () => json({ issuer: settings.issuer })), settings.issuer);
+  }
+  const named = validateSettings('https://issuer.example/idp-oidc/by-name/lakehouse', clientId, settings.callback);
+  await assert.rejects(resolveIssuer(named, async () => json({ issuer: 'https://evil.example/idp-oidc/42' })));
+});

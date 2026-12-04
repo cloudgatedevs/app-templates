@@ -19,8 +19,10 @@ The app opens on port 3000 with sign-in disabled until configured. Cloudgate's h
 1. Open the intended tenant's **SSO Setup** and enable SSO.
 2. Create and enable a **Public application** partner. Approve `openid`, `email` and `profile`.
 3. Register the exact HTTPS callback, e.g. `https://localhost:3000/callback` or your hosted preview origin plus `/callback`.
-4. Configure `.env` with the exact numeric tenant issuer (`https://api.cloudgate.dev/idp-oidc/104`, replacing 104) and that partner's client ID. Do not use the discovery URL as the issuer or add a trailing slash.
+4. Configure `.env` with the tenancy-name issuer (`https://api.cloudgate.dev/idp-oidc/by-name/lakehouse`, replacing `lakehouse`) or exact numeric issuer, and that partner's client ID. Do not use the discovery URL as the issuer or add a trailing slash.
 5. Set `VITE_CALLBACK_URL` to the exact registered HTTPS callback. Restart the dev server, or rebuild after changing configuration.
+
+Client IDs now use the tenancy name, for example `idp-lakehouse-…`. Existing `idp-104-…` IDs remain supported. Copy the ID exactly; it stays unchanged after a tenant rename. Cloudgate validates tenant ownership internally, and tokens still use the immutable numeric issuer.
 
 ## Hosting
 
