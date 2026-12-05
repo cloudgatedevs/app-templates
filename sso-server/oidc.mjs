@@ -3,16 +3,13 @@ import * as oidc from 'openid-client';
 export function validateSettings(issuer, clientId, callback) {
   const authority = new URL(issuer);
   const redirect = new URL(callback);
-  if (authority.protocol !== 'https:' || !/^\/idp-oidc\/(?:[1-9]\d*|by-name\/[A-Za-z0-9][A-Za-z0-9_-]*)$/.test(authority.pathname) || authority.search || authority.hash || authority.username || authority.password)
-    throw new Error('Use https://API/idp-oidc/by-name/TENANCY_NAME or the numeric tenant issuer (no trailing slash).');
+  if (authority.protocol !== 'https:' || !/^\/idp-oidc\/(?!\d+$|by-name$)[A-Za-z0-9][A-Za-z0-9_-]*$/.test(authority.pathname) || authority.search || authority.hash || authority.username || authority.password)
+    throw new Error('Use https://API/idp-oidc/TENANCY_NAME (no trailing slash or numeric tenant ID).');
   const tenant = authority.pathname.split('/').at(-1);
   // New IDs contain the tenancy name at creation; legacy IDs contain its number.
   // Ownership is enforced by Cloudgate's stored client policy, not this label.
   if (typeof clientId !== 'string' || !clientId.startsWith('idp-') || clientId.trim() !== clientId)
     throw new Error('Use the Client ID from Cloudgate SSO Setup.');
-  const legacyTenant = /^idp-([1-9]\d*)-/.exec(clientId)?.[1];
-  if (legacyTenant && !authority.pathname.includes('/by-name/') && legacyTenant !== tenant)
-    throw new Error('Client ID must belong to the configured tenant.');
   if (redirect.protocol !== 'https:' || redirect.username || redirect.password || redirect.search || redirect.hash || redirect.pathname !== '/callback')
     throw new Error('Register an exact HTTPS callback ending in /callback.');
   return { issuer: authority.href, clientId, callback: redirect.href };
@@ -20,20 +17,19 @@ export function validateSettings(issuer, clientId, callback) {
 
 export async function resolveIssuer(settings, fetchDocument = fetch) {
   const configured = new URL(settings.issuer);
-  if (!configured.pathname.includes('/by-name/')) return settings.issuer;
   const response = await fetchDocument(configured.href + '/.well-known/openid-configuration', {
     redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(10_000)
   });
   if (!response.ok) throw new Error('Tenancy name was not found or SSO is disabled.');
   const document = await response.json();
   const canonical = new URL(document.issuer);
-  if (canonical.origin !== configured.origin || canonical.pathname.includes('/by-name/'))
-    throw new Error('Name discovery returned an unexpected issuer.');
+  if (canonical.href !== configured.href)
+    throw new Error('Discovery returned an unexpected issuer.');
   return validateSettings(canonical.href, settings.clientId, settings.callback).issuer;
 }
 
 export async function connect(settings, secret) {
-  // Resolve the friendly name first, then perform standard discovery with exact issuer checks.
+  // The tenancy-name authority is the exact issuer used for discovery and token validation.
   settings.issuer = await resolveIssuer(settings);
   const config = await oidc.discovery(new URL(settings.issuer), settings.clientId,
     { id_token_signed_response_alg: 'RS256' }, secret ? oidc.ClientSecretBasic(secret) : oidc.None());

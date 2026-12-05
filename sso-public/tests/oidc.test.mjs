@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import * as oidc from 'openid-client';
 import { validateSettings, resolveIssuer, begin, finish } from '../oidc.mjs';
-const settings = validateSettings('https://issuer.example/idp-oidc/42', 'idp-42-example', 'https://localhost:5443/callback');
+const settings = validateSettings('https://issuer.example/idp-oidc/lakehouse', 'idp-42-example', 'https://localhost:5443/callback');
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'test', alg: 'RS256', use: 'sig' };
 const json = data => new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } });
@@ -75,7 +75,7 @@ test('rejects missing, stale, incomplete and cross-tenant transactions before ex
 });
 
 test('tenancy name resolves to the canonical issuer for the registered client', async () => {
-  const named = validateSettings('https://issuer.example/idp-oidc/by-name/lakehouse', settings.clientId, settings.callback);
+  const named = validateSettings('https://issuer.example/idp-oidc/lakehouse', settings.clientId, settings.callback);
   const issuer = await resolveIssuer(named, async (url, options) => {
     assert.equal(url, named.issuer + '/.well-known/openid-configuration');
     assert.equal(options.redirect, 'error');
@@ -85,19 +85,19 @@ test('tenancy name resolves to the canonical issuer for the registered client', 
   assert.equal(issuer, settings.issuer);
 });
 test('name resolution rejects another tenant, origin, alias issuer or disabled tenant', async () => {
-  const named = validateSettings('https://issuer.example/idp-oidc/by-name/lakehouse', settings.clientId, settings.callback);
-  for (const issuer of ['https://issuer.example/idp-oidc/43', 'https://evil.example/idp-oidc/42', named.issuer])
+  const named = validateSettings('https://issuer.example/idp-oidc/lakehouse', settings.clientId, settings.callback);
+  for (const issuer of ['https://issuer.example/idp-oidc/43', 'https://evil.example/idp-oidc/lakehouse', 'https://issuer.example/idp-oidc/by-name/lakehouse'])
     await assert.rejects(resolveIssuer(named, async () => json({ issuer })));
   await assert.rejects(resolveIssuer(named, async () => new Response(null, { status: 404 })));
 });
 
-test('tenancy-name client IDs work with numeric and name-based discovery, including after a rename', async () => {
+test('client IDs remain opaque when the tenancy name changes', async () => {
   const clientId = 'idp-lakehouse-aabbcc';
   assert.equal(validateSettings(settings.issuer, clientId, settings.callback).clientId, clientId);
   for (const name of ['lakehouse', 'renamed-tenant']) {
-    const named = validateSettings('https://issuer.example/idp-oidc/by-name/' + name, clientId, settings.callback);
-    assert.equal(await resolveIssuer(named, async () => json({ issuer: settings.issuer })), settings.issuer);
+    const named = validateSettings('https://issuer.example/idp-oidc/' + name, clientId, settings.callback);
+    assert.equal(await resolveIssuer(named, async () => json({ issuer: named.issuer })), named.issuer);
   }
-  const named = validateSettings('https://issuer.example/idp-oidc/by-name/lakehouse', clientId, settings.callback);
-  await assert.rejects(resolveIssuer(named, async () => json({ issuer: 'https://evil.example/idp-oidc/42' })));
+  const named = validateSettings('https://issuer.example/idp-oidc/lakehouse', clientId, settings.callback);
+  await assert.rejects(resolveIssuer(named, async () => json({ issuer: 'https://evil.example/idp-oidc/lakehouse' })));
 });

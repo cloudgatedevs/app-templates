@@ -7,7 +7,7 @@ import { build, preview } from 'vite';
 import { chromium } from 'playwright';
 
 // A fully simulated HTTPS provider. No real tenant, credentials or browser profile.
-const origin = 'https://public.example.test', issuer = 'https://issuer.example.test/idp-oidc/42';
+const origin = 'https://public.example.test', issuer = 'https://issuer.example.test/idp-oidc/lakehouse';
 const clientId = 'idp-42-ui-test', callback = origin + '/callback';
 const testRoot = await mkdtemp(join(tmpdir(), 'cloudgate-sso-ui-'));
 const testBuild = { outDir: join(testRoot, 'dist') };

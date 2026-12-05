@@ -19,7 +19,7 @@ The app opens on port 3000 with sign-in disabled until configured. Cloudgate's h
 1. Open the intended tenant's **SSO Setup** and enable SSO.
 2. Create and enable a **Public application** partner. Approve `openid`, `email` and `profile`.
 3. Register the exact HTTPS callback, e.g. `https://localhost:3000/callback` or your hosted preview origin plus `/callback`.
-4. Configure `.env` with the tenancy-name issuer (`https://api.cloudgate.dev/idp-oidc/by-name/lakehouse`, replacing `lakehouse`) or exact numeric issuer, and that partner's client ID. Do not use the discovery URL as the issuer or add a trailing slash.
+4. Configure `.env` with the tenancy-name issuer (`https://api.cloudgate.dev/idp-oidc/lakehouse`, replacing `lakehouse`), and that partner's client ID. Do not use the discovery URL as the issuer or add a trailing slash.
 5. Set `VITE_CALLBACK_URL` to the exact registered HTTPS callback. Restart the dev server, or rebuild after changing configuration.
 
 Client IDs now use the tenancy name, for example `idp-lakehouse-…`. Existing `idp-104-…` IDs remain supported. Copy the ID exactly; it stays unchanged after a tenant rename. Cloudgate validates tenant ownership internally, and tokens still use the immutable numeric issuer.
@@ -51,22 +51,19 @@ Run `npm run test:browser` for the end-to-end browser flow against a simulated H
 ## Configure by tenancy name
 
 After deploying tenancy-name discovery support, you can set `OIDC_ISSUER` (server)
-or `VITE_OIDC_ISSUER` (public) to `https://api.cloudgate.dev/idp-oidc/by-name/lakehouse`.
+or `VITE_OIDC_ISSUER` (public) to `https://api.cloudgate.dev/idp-oidc/lakehouse`.
 Replace `lakehouse` with the exact tenancy name. No numeric tenant ID is needed in
 this configuration. Client IDs and secrets remain unchanged.
 
 SSO Setup supplies the name-based discovery URL:
-`https://api.cloudgate.dev/idp-oidc/by-name/lakehouse/.well-known/openid-configuration`.
-This is a discovery alias, not a new token issuer. These samples resolve its `issuer`,
-check the same API origin and the client's tenant, then run normal OIDC discovery
-and issuer validation against that canonical issuer. Other OIDC clients should use
-the returned canonical `issuer`; do not disable their issuer validation to use an alias.
-Tokens, account identifiers and protocol endpoints keep their stable numeric issuer.
+`https://api.cloudgate.dev/idp-oidc/lakehouse/.well-known/openid-configuration`.
+The tenancy-name URL is the exact issuer in discovery and ID tokens. Standard
+OIDC clients can use it directly with issuer validation enabled. Numeric tenant
+URLs and the former by-name alias are rejected.
 
-Unknown, inactive or SSO-disabled tenants cannot resolve by name. A tenancy rename
-requires updating name-based configuration; existing numeric issuer configuration
-continues working. If a name is reassigned to another tenant, the old client's tenant
-check fails. Name resolution does not grant partner access or bypass authentication.
+A tenancy rename changes the issuer: update the application configuration and
+start a fresh login. Client IDs and secrets remain unchanged; Cloudgate checks
+stored tenant ownership independently of client-ID labels. Existing tokens from
+the old issuer must not be accepted under the new issuer.
 
-The API change must be deployed before switching a local app that points at the live
-API to the name-based URL. Existing local `.env` files are left intact for this reason.
+Deploy the name-only API before restarting samples configured with the new issuer.
