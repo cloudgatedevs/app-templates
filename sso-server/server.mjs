@@ -8,6 +8,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import * as oidc from 'openid-client';
 import { validateSettings, connect, begin, finish } from './oidc.mjs';
 import { renderDocument as page } from './ui.mjs';
+import { reuseSession } from './session.mjs';
 
 const env = process.env;
 const configured = Boolean(env.OIDC_CLIENT_ID && !env.OIDC_CLIENT_ID.endsWith('-REPLACE') && env.OIDC_CLIENT_SECRET && env.OIDC_CLIENT_SECRET !== 'REPLACE');
@@ -47,7 +48,7 @@ app.get('/', (req, res) => {
     : { state: 'ready' }));
 });
 app.use((req, res, next) => config ? next() : res.status(503).send(page({ state: 'setup' })));
-app.get('/login', async (req, res) => {
+app.get('/login', reuseSession, async (req, res) => {
   const { transaction, url } = await begin(config, settings);
   req.session.transaction = transaction;
   await save(req);
