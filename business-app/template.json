@@ -1,0 +1,72 @@
+{
+  "id": "business-app",
+  "name": "Business App",
+  "version": "1.0.0",
+  "folder": "business-app",
+  "templateType": "business-app",
+  "templateGroup": "business",
+  "starterKind": "template",
+  "audience": "Customers or operators using an app with a separate management back office",
+  "description": "Build an app with its own management back office. Includes a polished public site, a protected customer request area and a separate business workspace.",
+  "useCases": [
+    "Client service apps",
+    "Storefronts with order management",
+    "Booking or learning products",
+    "Operator apps such as a point of sale"
+  ],
+  "features": [
+    "Responsive public site and authenticated customer area",
+    "Separate protected management workspace",
+    "Request list, search, status filters and animated dialogs",
+    "Selected people, media and notification modules",
+    "Tailwind styling and reduced-motion support"
+  ],
+  "optionalFeatures": [
+    "Sign-in required for the main app, such as a cashier till",
+    "Payments, analytics, logs and additional SDK modules",
+    "Domain-specific workflows, data and business permissions",
+    "Agents and AI building for authorized owners"
+  ],
+  "requirements": [
+    "Cloudgate project and app identity for connected features",
+    "Existing workflow actions for requests; no domain backend is bundled",
+    "Server-enforced customer ownership and staff permissions"
+  ],
+  "sdkPackage": "@cloudgatedevs/cloudgate-client-react",
+  "ownerAccess": "Customers sign in to /account. Staff need backoffice.access to enter /admin, plus permissions for each module. Owner building and agent tools require their own grants. Public visitors and customers receive no management bar.",
+  "framework": "React",
+  "devCommand": "npm install && npm run dev",
+  "devPort": 3000,
+  "demoUrl": "",
+  "tags": [
+    "business",
+    "app",
+    "customer",
+    "operator",
+    "backoffice",
+    "react",
+    "tailwind"
+  ],
+  "configSetup": {
+    "kind": "vite-env",
+    "targets": [
+      ".env"
+    ],
+    "example": ".env.example"
+  },
+  "adminPath": "/admin",
+  "appSettings": {
+    "app_tagline": "Good work, together.",
+    "theme_mode": "light",
+    "theme_density": "content",
+    "theme_primary": "#234d3d",
+    "theme_secondary": "#315f4d",
+    "enable_public_website": "true",
+    "require_public_website_login": "false"
+  },
+  "previews": {
+    "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/business-app/preview-desktop.png",
+    "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/business-app/preview-mobile.png"
+  },
+  "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/business-app/preview-desktop.png"
+}

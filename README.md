@@ -6,8 +6,17 @@ can start from scratch and use any suitable SDK.
 | Template | Primary users | Included | SDK |
 | --- | --- | --- | --- |
 | [Business Workspace](react-template/) | Staff and operators | Sign-in, workspace navigation, people, media, branding and notifications | Business SDK |
+| [Business App](business-app/) | Customers or operators, with separate management | Public/app pages, protected customer requests, a separate management area and selected SDK modules | Business SDK |
 | [Customer App](customer-app/) | Customers and members | Mobile navigation, browsing, accounts, PWA install and offline fallback | Lightweight App SDK |
 | [Website](website/) | Public visitors | Portfolio/business pages, projects, contact connection point and separate owner access | Lightweight App SDK |
+
+The types belong to **Business** (Workspace or App), **Customer App** and
+**Website**. Template pickers keep a flat, side-by-side card grid. Business Workspace defaults to internal staff work. Business App combines
+a customer or operator experience with a separate protected management area; its main
+interface may be public or require sign-in. Both use the same business SDK.
+
+App Store products are complete domain apps with workflows/data. These four starters
+are foundations; choosing one does not install a shop, booking system or LMS.
 
 ## SSO integration starters
 
@@ -44,9 +53,9 @@ The lightweight browser checks also accept `PLAYWRIGHT_CHANNEL=chrome`. The busi
 checks accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` and have a focused smoke mode:
 `CLOUDGATE_TEST_FOCUSED=true node tests/backoffice.browser.mjs`.
 
-`npm run dev:sdk` uses the sibling `client-react` checkout for Business Workspace and
-`client-react-app` for Customer App and Website. All three templates use Tailwind CSS 3;
-each owns its Tailwind configuration, and only Business Workspace uses the business SDK preset.
+`npm run dev:sdk` uses the sibling `client-react` checkout for both business starters and
+`client-react-app` for Customer App and Website. All four product templates use Tailwind CSS 3;
+each owns its Tailwind configuration, and both business templates use the business SDK preset.
 Normal dev/build use the installed npm package. Tests cover actual package artifacts,
 public/customer/owner access, login return, account linking, agents and builder launch.
 
@@ -54,13 +63,17 @@ public/customer/owner access, login return, account linking, agents and builder 
 
 `templates.json` must match each folder's `template.json`. Keep the existing
 `react-template` ID for compatibility; its display name is Business Workspace.
+Business App has the new ID `business-app`. Product entries use `starterKind: template`
+and `templateGroup` (`business`, `customer-app`, `website`). SSO examples use
+`starterKind: integration`, `templateGroup: integrations` and an empty product type.
+Run `node --test tests/product-templates.test.mjs` for catalog/packaging checks.
 The Launcher and hub show audience, included/optional features, requirements and
 desktop/mobile screenshots before selection. `demoUrl` stays empty until that exact
 version has a deployed demo; screenshots are source previews, not live deployments.
 Preview URLs become available after the user pushes these files to GitHub.
 
-The new dependencies must be published before these catalog entries are rolled out:
-`@cloudgatedevs/cloudgate-app@0.1.0` and
+The starters currently lock published packages:
+`@cloudgatedevs/cloudgate-app@0.2.0` and
 `@cloudgatedevs/cloudgate-client-react@0.3.0`. Registry URLs in the lockfiles correspond
 to the tested release tarballs. See the SDK repository's `docs/template-rollout.md`
 for backend support, package publication and template rollout order. Nothing in this

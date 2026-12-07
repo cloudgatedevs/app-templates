@@ -1,7 +1,7 @@
 {
   "id": "react-template",
   "name": "Business Workspace",
-  "description": "A focused workspace for staff, with sign-in, navigation, people, media and branding. Add the business modules your product needs.",
+  "description": "Build an internal workspace for your team, with staff sign-in, focused navigation and selected management tools. Public pages are disabled by default.",
   "folder": "react-template",
   "framework": "React",
   "devCommand": "npm install && npm run dev",
@@ -46,7 +46,7 @@
     "require_public_website_login": "false"
   },
   "templateType": "business-workspace",
-  "audience": "Teams and staff managing a web application",
+  "audience": "Staff and operators working inside an internal team workspace",
   "useCases": [
     "Operations dashboards",
     "Shop management",
@@ -68,5 +68,7 @@
   "previews": {
     "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/preview-desktop.png",
     "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/react-template/preview-mobile.png"
-  }
+  },
+  "starterKind": "template",
+  "templateGroup": "business"
 }

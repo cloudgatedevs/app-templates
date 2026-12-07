@@ -3,7 +3,7 @@
   "name": "SSO Public Application",
   "version": "1.0.0",
   "folder": "sso-public",
-  "templateType": "website",
+  "templateType": "",
   "audience": "Developers integrating a partner application with tenant-specific Cloudgate SSO",
   "description": "Browser OIDC sample using authorization code and PKCE, without a client secret. Suitable for HTTPS static hosting.",
   "framework": "JavaScript / Vite",
@@ -42,5 +42,7 @@
   "previews": {
     "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/sso-public/preview-desktop.png",
     "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/sso-public/preview-mobile.png"
-  }
+  },
+  "starterKind": "integration",
+  "templateGroup": "integrations"
 }

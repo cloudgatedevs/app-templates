@@ -56,5 +56,7 @@
     "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-desktop.png",
     "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-mobile.png"
   },
-  "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-desktop.png"
+  "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/customer-app/preview-desktop.png",
+  "starterKind": "template",
+  "templateGroup": "customer-app"
 }
