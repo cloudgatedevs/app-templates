@@ -4,7 +4,15 @@ import 'package:material_ui/material_ui.dart';
 void main() => runApp(const FieldNotes());
 
 class FieldNotes extends StatefulWidget {
-  const FieldNotes({super.key});
+  const FieldNotes({
+    super.key,
+    this.account = 'field-notes-local',
+    this.notifications,
+  });
+  // A signed-in host can inject its session-bound Cloudgate inbox. It owns
+  // the controller and disposes it on sign-out.
+  final String account;
+  final CloudgateNotificationInbox? notifications;
 
   @override
   State<FieldNotes> createState() => _FieldNotesState();
@@ -14,10 +22,36 @@ class _FieldNotesState extends State<FieldNotes> {
   ThemeMode mode = ThemeMode.system;
   int tab = 0;
   final saved = ValueNotifier<Set<_Note>>({});
+  late DeviceReminders reminders = _device();
+
+  DeviceReminders _device() => DeviceReminders(
+    account: widget.account,
+    title: 'Time to read',
+    body: 'Open Field notes to continue.',
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    widget.notifications?.start();
+  }
+
+  @override
+  void didUpdateWidget(FieldNotes oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.account != oldWidget.account) {
+      reminders.dispose();
+      reminders = _device();
+    }
+    if (widget.notifications != oldWidget.notifications) {
+      widget.notifications?.start();
+    }
+  }
 
   @override
   void dispose() {
     saved.dispose();
+    reminders.dispose();
     super.dispose();
   }
 
@@ -38,6 +72,8 @@ class _FieldNotesState extends State<FieldNotes> {
             Icons.explore_outlined,
             _Shelf(
               saved: saved,
+              reminders: reminders,
+              inbox: widget.notifications,
               onTheme: (next) => setState(() => mode = next),
             ),
           ),
@@ -86,9 +122,17 @@ const List<_Note> _notes = [
 ];
 
 class _Shelf extends StatelessWidget {
-  const _Shelf({required this.saved, this.savedOnly = false, this.onTheme});
+  const _Shelf({
+    required this.saved,
+    this.savedOnly = false,
+    this.onTheme,
+    this.reminders,
+    this.inbox,
+  });
 
   final _Bookmarks saved;
+  final DeviceReminders? reminders;
+  final CloudgateNotificationInbox? inbox;
   final bool savedOnly;
   final ValueChanged<ThemeMode>? onTheme;
 
@@ -97,8 +141,24 @@ class _Shelf extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
-        title: Text(savedOnly ? 'Bookmarks' : 'Field notes'),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(savedOnly ? 'Bookmarks' : 'Field notes'),
+        ),
         actions: [
+          if (inbox != null)
+            CloudgateNotificationBell(inbox: inbox!, reminders: reminders),
+          if (reminders != null)
+            IconButton(
+              tooltip: 'Reading reminder',
+              icon: Icon(
+                inbox == null
+                    ? Icons.notifications_none_rounded
+                    : Icons.alarm_outlined,
+              ),
+              onPressed: () =>
+                  openPage<void>(context, (_) => _ReminderPage(reminders!)),
+            ),
           if (onTheme != null)
             IconButton(
               tooltip: dark ? 'Use light theme' : 'Use dark theme',
@@ -209,6 +269,91 @@ class _Shelf extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ReminderPage extends StatefulWidget {
+  const _ReminderPage(this.device);
+  final DeviceReminders device;
+  @override
+  State<_ReminderPage> createState() => _ReminderPageState();
+}
+
+class _ReminderPageState extends State<_ReminderPage> {
+  bool busy = false;
+  String? feedback;
+  int revision = 0;
+
+  Future<void> update(DateTime? due) async {
+    if (busy) return;
+    setState(() => busy = true);
+    final device = widget.device;
+    final ok = due == null
+        ? await device.cancel(1)
+        : await device.requestPermission() && await device.schedule(1, due);
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      revision++;
+      feedback = !ok
+          ? 'Couldn’t change the reminder. Check notification access.'
+          : due == null
+          ? 'Reading reminder cancelled.'
+          : 'Reminder set for ${MaterialLocalizations.of(context).formatMediumDate(due)} at ${TimeOfDay.fromDateTime(due).format(context)}.';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text('Reading reminder'),
+      ),
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(22),
+        children: [
+          DeviceReminderSettings(
+            key: ValueKey(revision),
+            reminders: widget.device,
+          ),
+          const Divider(height: 38),
+          Text('Make time to read', style: editorial(30)),
+          const SizedBox(height: 8),
+          const Text(
+            'Choose one reminder on this device. Picking a new time replaces the previous reminder.',
+          ),
+          const SizedBox(height: 22),
+          FilledButton(
+            onPressed: busy
+                ? null
+                : () {
+                    final now = DateTime.now();
+                    update(DateTime(now.year, now.month, now.day + 1, 9));
+                  },
+            child: const Text('Tomorrow at 09:00'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: busy
+                ? null
+                : () => update(DateTime.now().add(const Duration(minutes: 10))),
+            child: const Text('In 10 minutes'),
+          ),
+          TextButton(
+            onPressed: busy ? null : () => update(null),
+            child: const Text('Cancel reminder'),
+          ),
+          if (feedback != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(feedback!, textAlign: TextAlign.center),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Reader extends StatelessWidget {

@@ -1,6 +1,6 @@
 # Cloudgate mobile
 
-This Flutter package provides a reusable native app foundation for Android and iOS. Its companion [Field notes example](example/) is a working starter with original illustrated covers, a reading view, and bookmarks. Both run without a web host, account, or API credentials.
+This Flutter package provides navigation, themes, local reminders and an optional Cloudgate notification inbox. The [Field notes example](example/) lets you read illustrated notes, save bookmarks and schedule a reading reminder without an account or API credentials.
 
 ## Try the starter
 
@@ -16,7 +16,7 @@ flutter devices
 flutter run
 ```
 
-Android needs the Android SDK and an emulator or device. iOS builds require macOS and Xcode. For a new application with its own identifiers, see the [example instructions](example/README.md).
+The native plugin targets Android API 24 and later and iOS 15 and later. Android builds use SDK 36 and Java 17. iOS builds require macOS and Xcode. For a new application with its own identifiers, see the [example instructions](example/README.md).
 
 ## Reuse the package
 
@@ -35,4 +35,8 @@ Import `package:material_ui/material_ui.dart` and `package:cloudgate_mobile/clou
 - Give `MobileShell` two to five `MobileTab` entries. Keep the selected index in your state and update it through `onSelect`. Switching tabs preserves the pages and their scroll positions.
 - Open details with `openPage<void>(context, (_) => const DetailPage())`. Use `reduceMotion(context)` to skip custom transitions when the system requests simpler navigation.
 
-Keep storage, permissions, sign-in and network integrations in the consuming app. The example uses in-memory sample data.
+## Notifications
+
+Use `DeviceReminders` to schedule an alert on the current device. For signed-in users, add `CloudgateNotificationBell` with a session-bound `CloudgateNotificationInbox`. Your app supplies sign-in and authenticated requests. The inbox can poll Cloudgate directly or use the included Node adapter for live updates.
+
+See the [notification integration guide](NOTIFICATIONS.md) for platform setup, account cleanup and what works when the app is closed.

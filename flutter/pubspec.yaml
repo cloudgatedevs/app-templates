@@ -1,7 +1,7 @@
 name: cloudgate_mobile
-description: Reusable Flutter theme, navigation, motion and example app for Android and iOS.
+description: Cloudgate mobile UI, IdP notification inbox and local reminders for Flutter.
 publish_to: none
-version: 0.1.0
+version: 0.2.0
 environment:
   sdk: '>=3.14.0 <4.0.0'
 dependencies:
@@ -13,6 +13,13 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.cloudgate.mobile
+        pluginClass: CloudgateNotificationsPlugin
+      ios:
+        pluginClass: CloudgateNotificationsPlugin
   uses-material-design: true
   fonts:
     - family: DM Sans

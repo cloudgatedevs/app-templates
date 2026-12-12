@@ -1,0 +1,4 @@
+<resources>
+    <string name="cloudgate_reminder_title">Time to read</string>
+    <string name="cloudgate_reminder_body">Open Field notes to continue.</string>
+</resources>

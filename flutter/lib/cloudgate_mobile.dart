@@ -2,6 +2,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'src/device_reminders.dart';
+import 'src/notification_inbox.dart';
+
+export 'src/device_reminders.dart';
+export 'src/notification_inbox.dart';
+part 'src/notification_widgets.dart';
+
 const _package = 'cloudgate_mobile';
 
 ThemeData mobileTheme(
