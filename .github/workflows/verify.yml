@@ -1,0 +1,67 @@
+name: Verify templates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.template }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [business-app, customer-app, react-template, sso-public, sso-server, website]
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ matrix.template }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ${{ matrix.template }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for production
+        run: npm run build
+
+      - name: Build for sandbox
+        if: ${{ !startsWith(matrix.template, 'sso-') }}
+        run: npm run build:dev
+
+      - name: Install Chromium
+        if: matrix.template != 'sso-server'
+        run: npm exec -- playwright install --with-deps chromium
+
+      - name: Run template tests
+        env:
+          PLAYWRIGHT_CHANNEL: ${{ matrix.template == 'business-app' && 'chromium' || '' }}
+        run: npm test
+
+      - name: Verify the focused workspace
+        if: matrix.template == 'react-template'
+        env:
+          CLOUDGATE_TEST_FOCUSED: 'true'
+        run: npm run test:ui
+
+      - name: Run SSO browser tests
+        if: matrix.template == 'sso-public'
+        run: npm run test:browser
+
+      - name: Verify catalog entries and unconfigured server startup
+        if: matrix.template == 'sso-server'
+        working-directory: .
+        run: node --test tests/*.test.mjs

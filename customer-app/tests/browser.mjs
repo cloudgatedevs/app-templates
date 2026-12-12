@@ -33,8 +33,10 @@ try {
     assert.equal(await access.getAttribute('href'),'/backoffice');
     assert.equal(await access.locator('img').evaluate(img=>img.complete && img.naturalWidth>0),true,'Cloudgate logo loads');
     if (mobile) { const a=await access.boundingBox(), n=await page.locator('.bottom-nav').boundingBox(); assert.ok(a.y+a.height<n.y && a.width>=44 && a.height>=44,'Floating access clears navigation and has a touch target'); }
-    await page.evaluate(() => document.fonts.ready);
-    if (size === 'desktop' || size === 'mobile') await page.screenshot({path:'preview-' + size + '.png',animations:'disabled'});
+    if (process.env.CLOUDGATE_CAPTURE_PREVIEWS === 'true' && (size === 'desktop' || size === 'mobile')) {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({path:'preview-' + size + '.png',animations:'disabled'});
+    }
   }
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({ reducedMotion: 'no-preference' });

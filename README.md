@@ -49,9 +49,13 @@ Each product starter folder is self-contained: copy `.env.example` to `.env`, co
 settings, then run `npm ci`, `npm run dev` and `npm run build`. Static hosting must
 serve `index.html` for routes including `/backoffice`. Do not put secrets in VITE values.
 Run `npm test` after installing Playwright Chromium (`npx playwright install chromium`).
-The lightweight browser checks also accept `PLAYWRIGHT_CHANNEL=chrome`. The business
-checks accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` and have a focused smoke mode:
-`CLOUDGATE_TEST_FOCUSED=true node tests/backoffice.browser.mjs`.
+Website and Customer App also accept `PLAYWRIGHT_CHANNEL=chrome`. Business App
+uses Chrome by default. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's
+Chromium build. Business Workspace accepts `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
+and supports a focused smoke test with `CLOUDGATE_TEST_FOCUSED=true node tests/backoffice.browser.mjs`.
+Set `CLOUDGATE_CAPTURE_PREVIEWS=true` when running browser tests from a product
+template folder to refresh its tracked desktop and mobile previews. For Business
+Workspace, also enable the focused smoke mode.
 
 `npm run dev:sdk` uses the sibling `client-react` checkout for both business starters and
 `client-react-app` for Customer App and Website. All four product templates use Tailwind CSS 3;

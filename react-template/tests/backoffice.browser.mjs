@@ -232,8 +232,10 @@ try {
     const sidebar = page.getByRole('complementary',{name:'Sidebar'});
     assert.equal(await sidebar.getByText('Widget Library',{exact:true}).count(),0);
     for (const label of ['Analytics','SMTP settings','Payments','Wallet']) assert.equal(await sidebar.getByRole('link',{name:label,exact:true}).count(),0);
-    await page.screenshot({path:'preview-desktop.png',animations:'disabled'});
-    await page.setViewportSize({width:390,height:844}); await page.screenshot({path:'preview-mobile.png',animations:'disabled'});
+    const capturePreviews = process.env.CLOUDGATE_CAPTURE_PREVIEWS === 'true';
+    if (capturePreviews) await page.screenshot({path:'preview-desktop.png',animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    if (capturePreviews) await page.screenshot({path:'preview-mobile.png',animations:'disabled'});
     await go('/smtp'); await visible(page.getByRole('heading',{name:'Make room for your next idea',exact:true}));
     assert.equal(calls.filter(call=>call.path.includes('/admin/smtp')).length,0);
     assert.deepEqual(errors,[]);
@@ -886,8 +888,17 @@ try {
   await visible(dialog.getByRole('link', { name: 'Theme', exact: true }));
   await mobileSearch.press('Escape');
   assert.equal(await mobileSearch.inputValue(), '');
+  assert.equal(await dialog.getAttribute('data-state'), 'open', 'Clearing the search keeps the drawer open');
+  assert.ok(await mobileSearch.evaluate(input => input === document.activeElement), 'Clearing the search keeps focus on the search box');
+  await dialog.evaluate(async drawer => {
+    await Promise.allSettled(drawer.getAnimations().map(animation => animation.finished));
+  });
   await visible(dialog);
-  for (let i = 0; i < 18; i++) { await page.keyboard.press('Tab'); assert.ok(await dialog.evaluate(el => el.contains(document.activeElement))); }
+  for (let i = 0; i < 18; i++) {
+    await page.keyboard.press('Tab');
+    assert.ok(await dialog.evaluate(el => el.contains(document.activeElement)), `Tab ${i + 1} keeps focus inside the drawer`);
+  }
+  await mobileSearch.focus();
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'detached' });
   await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Open menu');

@@ -51,19 +51,61 @@ function NewRequest({ open, onClose, onCreated, returnFocus }) {
   return <Dialog.Root open={open} onOpenChange={value => { if (!value && !busy) onClose(); }}><Dialog.Portal><Dialog.Overlay className="ba-overlay"/><Dialog.Content className="ba-dialog" onCloseAutoFocus={event => { event.preventDefault(); returnFocus.current?.focus(); }} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }}><Dialog.Title>Let’s make a start.</Dialog.Title><Dialog.Description>Tell us what you have in mind. Your service team will take it from here.</Dialog.Description><Dialog.Close disabled={busy} className="ba-close" aria-label="Close new request"><X size={20}/></Dialog.Close><form onSubmit={submit}><label className="ba-field">Request title<input name="title" required maxLength={120} placeholder="What can we help with?" autoComplete="off"/></label><label className="ba-field">A few details<textarea name="description" required maxLength={3000} rows={5} placeholder="Tell us about your idea, priorities or questions."/></label>{!canCreateRequest && <p className="ba-notice">Request submission is not connected yet. Please contact the business.</p>}{error && <p role="alert" className="ba-error">{error}</p>}<div className="ba-dialog-actions"><button type="button" className="ba-button ba-secondary" disabled={busy} onClick={onClose}>Cancel</button><button className="ba-button" disabled={busy || !canCreateRequest}>{busy ? 'Sending…' : 'Send request'}</button></div></form></Dialog.Content></Dialog.Portal></Dialog.Root>;
 }
 function Requests({ management = false }) {
-  const detailTrigger = useRef(null), createTrigger = useRef(null);
   const { currentUser } = useAuthContext();
-  const [items,setItems] = useState([]), [loading,setLoading] = useState(true), [error,setError] = useState('');
+  const user = currentUser?.user;
+  return user?.id ? <AccountRequests key={user.id} user={user} management={management}/> : null;
+}
+function AccountRequests({ user, management }) {
+  const detailTrigger = useRef(null), createTrigger = useRef(null);
+  const [{ listed, created }, setRequests] = useState({ listed: [], created: [] });
+  const [loading, setLoading] = useState(true), [error, setError] = useState(''), [loadAttempt, setLoadAttempt] = useState(0);
   const [search,setSearch] = useState(''), [filter,setFilter] = useState('all'), [selected,setSelected] = useState(null), [creating,setCreating] = useState(false), [notice,setNotice] = useState('');
-  async function load() { setLoading(true); setError(''); try { setItems(await listRequests()); } catch (failure) { setError(failure.message || 'Requests could not be loaded.'); } finally { setLoading(false); } }
-  useEffect(() => { let current = true; listRequests().then(rows => { if (current) setItems(rows); }).catch(failure => { if (current) setError(failure.message); }).finally(() => { if (current) setLoading(false); }); return () => { current = false; }; }, [currentUser?.user?.id]);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const listed = await listRequests();
+        if (!active) return;
+        const listedIds = new Set(listed.map(item => String(item.id)));
+        // A list response can be older than a completed submission.
+        setRequests(current => ({ listed, created: current.created.filter(item => !listedIds.has(String(item.id))) }));
+      } catch (failure) {
+        if (active) setError(failure?.message || 'Requests could not be loaded.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => { active = false; };
+  }, [loadAttempt]);
+  function retry() {
+    setLoading(true);
+    setError('');
+    setLoadAttempt(attempt => attempt + 1);
+  }
+  function addRequest(item) {
+    const id = String(item.id);
+    setRequests(current => current.listed.some(request => String(request.id) === id) ? current : {
+      ...current,
+      created: [item, ...current.created.filter(request => String(request.id) !== id)],
+    });
+    setNotice('Your request was received.');
+    setFilter('all');
+    setSearch('');
+  }
+  const items = [...created, ...listed];
   const visible = items.filter(item => (filter === 'all' || item.status === filter) && `${item.title} ${item.id}`.toLowerCase().includes(search.toLowerCase()));
   const content = <div className={`ba-requests ${management ? 'ba-management' : 'ba-container'}`}>
-    <div className="ba-page-heading"><div><p className="ba-eyebrow">{management ? 'Business workspace' : 'Your client space'}</p><h1>{management ? 'A clearer view of the work.' : `Welcome back${currentUser?.user?.name ? ', ' + currentUser.user.name : ''}.`}</h1><p>{management ? 'Review incoming requests and keep your team on the same page.' : 'Everything you’re working on with us, together in one place.'}</p></div>{!management && <button className="ba-button" ref={createTrigger} onClick={() => setCreating(true)}><Plus size={18}/>New request</button>}</div>
+    <div className="ba-page-heading"><div><p className="ba-eyebrow">{management ? 'Business workspace' : 'Your client space'}</p><h1>{management ? 'A clearer view of the work.' : `Welcome back${user.name ? ', ' + user.name : ''}.`}</h1><p>{management ? 'Review incoming requests and keep your team on the same page.' : 'Everything you’re working on with us, together in one place.'}</p></div>{!management && <button className="ba-button" ref={createTrigger} onClick={() => setCreating(true)}><Plus size={18}/>New request</button>}</div>
     <div className="ba-stat-grid">{[['All requests',items.length,ClipboardList],['In progress',items.filter(item => item.status === 'active').length,Clock3],['Completed',items.filter(item => item.status === 'complete').length,Check]].map(([label,count,Icon]) => <div className="ba-stat" key={label}><div><span>{label}</span><strong>{loading ? '—' : count}</strong></div><Icon size={22}/></div>)}</div>
     <section className="ba-request-panel" aria-labelledby="requests-title"><div className="ba-panel-heading"><div><h2 id="requests-title">{management ? 'Business requests' : 'My requests'}</h2><p>A little organisation goes a long way.</p></div><label className="ba-search"><Search size={18}/><input value={search} onChange={event => setSearch(event.target.value)} aria-label="Search requests" placeholder="Find a request"/></label></div><div className="ba-filters" role="group" aria-label="Filter requests">{[['all','All requests'],['new','Received'],['active','In progress'],['complete','Completed']].map(([value,label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>
-    {notice && <p role="status" className="ba-notice">{notice}</p>}{!canListRequests && <p className="ba-notice">Requests are not connected yet. This space will be ready when the business completes setup.</p>}{error ? <div role="alert" className="ba-error">{error}<button className="ba-button ba-secondary" onClick={load}>Try again</button></div> : loading ? <p className="ba-empty" role="status">Loading your requests…</p> : visible.length ? <div className="ba-request-list">{visible.map(item => <button key={item.id} className="ba-request-row" onClick={event => { detailTrigger.current = event.currentTarget; setSelected(item); }}><span className="ba-request-icon"><ClipboardList size={21}/></span><span className="ba-request-title"><strong>{item.title}</strong><small>{item.id}{management && item.customer ? ` · ${item.customer}` : ''}</small></span><Status value={item.status}/><span className="ba-view">View details</span></button>)}</div> : <div className="ba-empty"><ClipboardList size={28}/><h3>{search || filter !== 'all' ? 'No matching requests' : 'A fresh start.'}</h3><p>{search || filter !== 'all' ? 'Try another search or status.' : 'Your requests will appear here once they have been submitted.'}</p></div>}</section>
-    <RequestDialog returnFocus={detailTrigger} selected={selected} onClose={() => setSelected(null)}/><NewRequest returnFocus={createTrigger} open={creating} onClose={() => setCreating(false)} onCreated={item => { setItems(current => [item,...current]); setNotice('Your request was received.'); setFilter('all'); setSearch(''); }}/>
+    {notice && <p role="status" className="ba-notice">{notice}</p>}
+    {!canListRequests && <p className="ba-notice">Requests are not connected yet. This space will be ready when the business completes setup.</p>}
+    {error && <div role="alert" className="ba-error">{error}<button className="ba-button ba-secondary" onClick={retry}>Try again</button></div>}
+    {loading && <p className="ba-empty" role="status">Loading your requests…</p>}
+    {visible.length ? <div className="ba-request-list">{visible.map(item => <button key={item.id} className="ba-request-row" onClick={event => { detailTrigger.current = event.currentTarget; setSelected(item); }}><span className="ba-request-icon"><ClipboardList size={21}/></span><span className="ba-request-title"><strong>{item.title}</strong><small>{item.id}{management && item.customer ? ` · ${item.customer}` : ''}</small></span><Status value={item.status}/><span className="ba-view">View details</span></button>)}</div> : !loading && !error && <div className="ba-empty"><ClipboardList size={28}/><h3>{search || filter !== 'all' ? 'No matching requests' : 'A fresh start.'}</h3><p>{search || filter !== 'all' ? 'Try another search or status.' : 'Your requests will appear here once they have been submitted.'}</p></div>}
+    </section>
+    <RequestDialog returnFocus={detailTrigger} selected={selected} onClose={() => setSelected(null)}/><NewRequest returnFocus={createTrigger} open={creating} onClose={() => setCreating(false)} onCreated={addRequest}/>
   </div>;
   return management ? <div className="business-app">{content}</div> : <PublicShell>{content}</PublicShell>;
 }

@@ -10,19 +10,31 @@ async function open(path,viewport={width:1440,height:1000}) {
     const url=new URL(route.request().url());
     return url.origin===origin ? route.continue() : route.fulfill({status:200,body:'',contentType:url.pathname.endsWith('.css')?'text/css':'text/plain'});
   });
-  const page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(origin+path);return page;
+  const page=await context.newPage();page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(30000);page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(origin+path,{waitUntil:'domcontentloaded'});return page;
 }
 async function shown(locator){await locator.waitFor({state:'visible'});}
+function holdResponse() {
+  let release;
+  const promise = new Promise(resolve => { release = resolve; });
+  return { promise, release };
+}
+async function submitRequest(page, title) {
+  await page.getByRole('button', { name: 'New request', exact: true }).click();
+  await page.getByLabel('Request title', { exact: true }).fill(title);
+  await page.getByLabel('A few details', { exact: true }).fill('Review the latest project brief.');
+  await page.getByRole('button', { name: 'Send request', exact: true }).click();
+}
 try {
   const guest=await open('/?demoRole=guest');
   await shown(guest.getByRole('heading',{name:'A little clarity. A lot of possibility.'}));
   assert.equal(await guest.getByText('Build with AI',{exact:true}).count(),0);
   assert.equal(calls.some(call=>call.route.endsWith('/profile')),false,'Visitor does not request a profile');
-  await guest.screenshot({path:'preview-desktop.png',fullPage:true,animations:'disabled'});
+  const capturePreviews = process.env.CLOUDGATE_CAPTURE_PREVIEWS === 'true';
+  if (capturePreviews) await guest.screenshot({path:'preview-desktop.png',fullPage:true,animations:'disabled'});
   await guest.setViewportSize({width:390,height:844});
   assert.equal(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await guest.screenshot({path:'preview-mobile.png',fullPage:true,animations:'disabled'});
+  if (capturePreviews) await guest.screenshot({path:'preview-mobile.png',fullPage:true,animations:'disabled'});
   await guest.getByRole('link',{name:'Open your workspace'}).click();
   await shown(guest.getByRole('heading',{name:'Welcome back, Alex.'}));
   assert.equal(calls.some(call=>call.route.startsWith('/auth/')),true,'Protected page uses hosted sign-in flow');
@@ -40,7 +52,7 @@ try {
   await shown(customer.getByRole('dialog'));
   await customer.keyboard.press('Escape');
   await customer.getByRole('dialog').waitFor({state:'hidden'});
-  assert.equal(await customer.locator('.ba-request-row').evaluate(element=>element===document.activeElement),true,'Detail dialog restores focus');
+  await shown(customer.locator('.ba-request-row:focus'));
   await customer.getByRole('button',{name:'New request',exact:true}).click();
   await customer.getByLabel('Request title',{exact:true}).fill('A new chapter');
   await customer.getByLabel('A few details',{exact:true}).fill('Review our ideas for the next project.');
@@ -69,6 +81,108 @@ try {
   assert.equal(await admin.locator('.ba-request-row').count(),5,'Management sees all demo requests');
   assert.equal(await admin.getByRole('link',{name:'Widget Library',exact:true}).count(),0);
   assert.equal(await admin.getByRole('link',{name:'Analytics',exact:true}).count(),0);
+
+  const requestRoute = '**/__demo/sbx/starter/requests';
+  const existingRequest = { id: 'RQ-2001', title: 'Existing request', status: 'active' };
+  const confirmedRequest = { id: 'RQ-2002', title: 'Newly confirmed request', status: 'new' };
+  const initialList = holdResponse();
+  await customer.context().route(requestRoute, async route => {
+    if (route.request().method() === 'POST') return route.fulfill({ json: confirmedRequest });
+    await initialList.promise;
+    return route.fulfill({ json: { items: [existingRequest] } });
+  });
+  const confirmation = customer.getByRole('status').filter({ hasText: 'Your request was received.' });
+  const confirmedRow = customer.getByRole('button', { name: /Newly confirmed request/ });
+  try {
+    await customer.goto(origin + '/account');
+    await shown(customer.getByText('Loading your requests…', { exact: true }));
+    await submitRequest(customer, confirmedRequest.title);
+    await shown(confirmation);
+    initialList.release();
+    await shown(customer.getByRole('button', { name: /Existing request/ }));
+    assert.equal(await confirmedRow.count(), 1, 'An older initial list preserves the confirmed request');
+  } finally {
+    initialList.release();
+    await customer.context().unroute(requestRoute);
+  }
+
+  const retryList = holdResponse();
+  const createResponse = holdResponse();
+  let listAttempts = 0;
+  await customer.context().route(requestRoute, async route => {
+    if (route.request().method() === 'POST') {
+      await createResponse.promise;
+      return route.fulfill({ json: confirmedRequest });
+    }
+    if (listAttempts++ === 0) return route.fulfill({ status: 503, json: { message: 'Request list temporarily unavailable' } });
+    await retryList.promise;
+    return route.fulfill({ json: { items: [confirmedRequest, existingRequest] } });
+  });
+  try {
+    await customer.goto(origin + '/account');
+    await shown(customer.getByRole('alert'));
+    await customer.getByRole('button', { name: 'Try again', exact: true }).click();
+    await shown(customer.getByText('Loading your requests…', { exact: true }));
+    await submitRequest(customer, confirmedRequest.title);
+    retryList.release();
+    // The modal excludes background buttons from role queries until creation completes.
+    await shown(customer.locator('.ba-request-row').filter({ hasText: confirmedRequest.title }));
+    createResponse.release();
+    await shown(confirmation);
+    assert.equal(await confirmedRow.count(), 1, 'A delayed create response does not duplicate a row already returned by the retry');
+    assert.equal(await customer.getByRole('alert').count(), 0);
+  } finally {
+    retryList.release();
+    createResponse.release();
+    await customer.context().unroute(requestRoute);
+  }
+
+  const oldAccountCreate = holdResponse();
+  const newAccountList = holdResponse();
+  const newAccountRequest = { id: 'RQ-2003', title: 'New account request', status: 'active' };
+  const isCreateRequest = request => request.method() === 'POST' && request.url().endsWith('/__demo/sbx/starter/requests');
+  await customer.context().route(requestRoute, async route => {
+    const request = route.request();
+    if (isCreateRequest(request)) {
+      await oldAccountCreate.promise;
+      return route.fulfill({ json: confirmedRequest });
+    }
+    const payload = request.headers().authorization?.split('.')[1];
+    if (payload && JSON.parse(Buffer.from(payload, 'base64url')).role === 'admin') {
+      await newAccountList.promise;
+      return route.fulfill({ json: { items: [newAccountRequest] } });
+    }
+    return route.continue();
+  });
+  try {
+    await customer.goto(origin + '/account');
+    const oldAccountRow = customer.getByRole('button', { name: /A fresh direction for our studio/ });
+    await shown(oldAccountRow);
+    await Promise.all([
+      customer.waitForRequest(isCreateRequest),
+      submitRequest(customer, confirmedRequest.title),
+    ]);
+
+    const switchAccount = await customer.context().newPage();
+    await switchAccount.goto(origin + '/?demoRole=admin');
+    await switchAccount.close();
+    await shown(customer.getByText('Loading your requests…', { exact: true }));
+    assert.equal(await oldAccountRow.count(), 0, 'Previous account rows clear before the new account list arrives');
+    assert.equal(await customer.getByRole('dialog').count(), 0, 'Previous account dialog closes when the account changes');
+
+    const oldResponse = customer.waitForResponse(response => isCreateRequest(response.request()));
+    oldAccountCreate.release();
+    await (await oldResponse).finished();
+    newAccountList.release();
+    await shown(customer.getByRole('button', { name: /New account request/ }));
+    assert.equal(await confirmedRow.count(), 0, 'A create response from the previous account does not enter the new list');
+    assert.equal(await confirmation.count(), 0);
+  } finally {
+    oldAccountCreate.release();
+    newAccountList.release();
+    await customer.context().unroute(requestRoute);
+  }
+
   assert.deepEqual(errors,[],'No uncaught browser errors');
-  console.log('PASS: visitor/customer/staff boundaries, backend-confirmed creation, failed submission recovery, search/filtering, dialog focus, reduced motion and mobile layout.');
+  console.log('PASS: visitor/customer/staff boundaries, backend-confirmed creation, failed submission recovery, request ordering, retry and account switches, search/filtering, dialog focus, reduced motion and mobile layout.');
 } finally {for(const context of contexts)await context.close();await browser.close();await server.close();}
