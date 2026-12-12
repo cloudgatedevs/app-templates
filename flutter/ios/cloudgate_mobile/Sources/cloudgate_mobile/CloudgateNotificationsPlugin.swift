@@ -1,9 +1,11 @@
 import CryptoKit
 import Flutter
 import Foundation
+import UIKit
 import UserNotifications
 
 public final class CloudgateNotificationsPlugin: NSObject, FlutterPlugin {
+  private var push: CloudgatePush?
   // The bundle suffix preserves existing <app>.reminder.<account hash>.<id> requests.
   private static let prefix = (Bundle.main.bundleIdentifier?.components(separatedBy: ".").last
     ?? "cloudgate_mobile") + ".reminder."
@@ -12,6 +14,7 @@ public final class CloudgateNotificationsPlugin: NSObject, FlutterPlugin {
     let channel = FlutterMethodChannel(
       name: "cloudgate_mobile/notifications", binaryMessenger: registrar.messenger())
     let plugin = CloudgateNotificationsPlugin()
+    plugin.push = CloudgatePush(messenger: registrar.messenger())
     registrar.addMethodCallDelegate(plugin, channel: channel)
     registrar.addApplicationDelegate(plugin)
   }
@@ -67,7 +70,7 @@ public final class CloudgateNotificationsPlugin: NSObject, FlutterPlugin {
     }
   }
 
-  private static func authorized(_ settings: UNNotificationSettings) -> Bool {
+  static func authorized(_ settings: UNNotificationSettings) -> Bool {
     switch settings.authorizationStatus {
     case .authorized, .provisional, .ephemeral: return true
     default: return false
@@ -88,10 +91,26 @@ public final class CloudgateNotificationsPlugin: NSObject, FlutterPlugin {
     }
   }
 
+  public func application(
+    _ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+  ) {
+    push?.registered(deviceToken)
+  }
+
+  public func application(
+    _ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error
+  ) {
+    push?.registrationFailed()
+  }
+
   public func userNotificationCenter(
     _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
+    if CloudgatePush.isUpdate(notification.request) {
+      completionHandler(CloudgatePush.active ? [.banner, .sound] : [])
+      return
+    }
     guard notification.request.identifier.hasPrefix(Self.prefix) else { return }
     completionHandler([.banner, .sound])
   }
@@ -100,7 +119,8 @@ public final class CloudgateNotificationsPlugin: NSObject, FlutterPlugin {
     _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
     withCompletionHandler completionHandler: @escaping () -> Void
   ) {
-    guard response.notification.request.identifier.hasPrefix(Self.prefix) else { return }
+    let request = response.notification.request
+    guard request.identifier.hasPrefix(Self.prefix) || CloudgatePush.isUpdate(request) else { return }
     completionHandler()
   }
 }

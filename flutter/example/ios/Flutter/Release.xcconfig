@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+CLOUDGATE_APNS_ENVIRONMENT = production
+#include "CloudgatePush.xcconfig"

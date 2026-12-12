@@ -8,11 +8,13 @@ class FieldNotes extends StatefulWidget {
     super.key,
     this.account = 'field-notes-local',
     this.notifications,
+    this.push,
   });
   // A signed-in host can inject its session-bound Cloudgate inbox. It owns
   // the controller and disposes it on sign-out.
   final String account;
   final CloudgateNotificationInbox? notifications;
+  final CloudgatePush? push;
 
   @override
   State<FieldNotes> createState() => _FieldNotesState();
@@ -34,6 +36,7 @@ class _FieldNotesState extends State<FieldNotes> {
   void initState() {
     super.initState();
     widget.notifications?.start();
+    widget.push?.start();
   }
 
   @override
@@ -45,6 +48,9 @@ class _FieldNotesState extends State<FieldNotes> {
     }
     if (widget.notifications != oldWidget.notifications) {
       widget.notifications?.start();
+    }
+    if (widget.push != oldWidget.push) {
+      widget.push?.start();
     }
   }
 
@@ -74,6 +80,7 @@ class _FieldNotesState extends State<FieldNotes> {
               saved: saved,
               reminders: reminders,
               inbox: widget.notifications,
+              push: widget.push,
               onTheme: (next) => setState(() => mode = next),
             ),
           ),
@@ -128,11 +135,13 @@ class _Shelf extends StatelessWidget {
     this.onTheme,
     this.reminders,
     this.inbox,
+    this.push,
   });
 
   final _Bookmarks saved;
   final DeviceReminders? reminders;
   final CloudgateNotificationInbox? inbox;
+  final CloudgatePush? push;
   final bool savedOnly;
   final ValueChanged<ThemeMode>? onTheme;
 
@@ -147,7 +156,11 @@ class _Shelf extends StatelessWidget {
         ),
         actions: [
           if (inbox != null)
-            CloudgateNotificationBell(inbox: inbox!, reminders: reminders),
+            CloudgateNotificationBell(
+              inbox: inbox!,
+              reminders: reminders,
+              push: push,
+            ),
           if (reminders != null)
             IconButton(
               tooltip: 'Reading reminder',

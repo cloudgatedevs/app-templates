@@ -1,6 +1,6 @@
 # Notifications in Cloudgate mobile
 
-The **Cloudgate inbox** shows updates for the signed-in app user while the app is active. **Device reminders** let the user schedule local alerts that Android and iOS can deliver after the app closes. The package does not register devices for FCM or APNs. Receiving new server messages while the app is closed requires a separate push integration.
+The **Cloudgate inbox** shows updates for the signed-in app user while the app is active. **Device reminders** schedule local alerts. **Cloudgate push** is an independent opt-in for generic background alerts about new Cloudgate inbox items. Android uses Firebase Cloud Messaging (FCM) and iOS uses Apple Push Notification service (APNs). Browser builds keep the live inbox and local timers while open.
 
 ## Connect the inbox
 
@@ -20,6 +20,66 @@ Cloudgate scopes the inbox to a tenant, environment and app user. Other apps sha
 In a trusted Cloudgate workflow, use the **IdPNotification** node. Choose the **user** audience and resolve the recipient from the authenticated IdP user. Set a title, body and style such as `info` or `success`. For example, after a report finishes, send “Your report is ready” without including the report contents. Use the same tenant and environment as the receiving app. The Flutter client and the session adapter have no send or broadcast route.
 
 Keep device-only reminders separate. A local reminder never creates a Cloudgate notice. A Cloudgate notice does not request operating system notification access.
+
+## Add background push
+
+Install the Cloudgate API migration `20261212201000_IdpDevicePush` and configure the exact application ID for the target tenant and environment. Use a stable, shared ASP.NET data protection key ring across API replicas. Follow the Android or Apple setup below before testing with a signed app. The app works without provider configuration and hides the opt-in switch in that case.
+
+```dart
+final reminders = DeviceReminders(account: accountKey);
+final inbox = CloudgateNotificationInbox(post: postToBroker)..start();
+final push = CloudgatePush(reminders: reminders, post: postToBroker);
+await push.start();
+final bell = CloudgateNotificationBell(
+  inbox: inbox, reminders: reminders, push: push,
+);
+```
+
+For direct IdP integration use `CloudgatePush.idp` with the same environment as the inbox. For a broker, supply `pushAppIds` to `createNotificationAdapter`, for example `{ android: ['com.example.reader'], ios: ['com.example.reader'] }`. This list defaults to empty. Forward status, registration and unregistration through the same authenticated routes described below. The server fixes the tenant and environment and the user's session determines the recipient.
+
+`start()` checks status silently and renews a previously opted-in registration on resume or token change. The switch explains what will be shared before asking the OS for permission. On explicit sign-out, call `await push.disable()` while the session is valid, then dispose the push controller, inbox and reminders. A failed removal can be retried while signed in. Offline removal may leave a server record until provider invalidation or expiry. On automatic session expiry, dispose the controllers to keep the user's existing device consent. Use one active account at a time and include the tenant and environment in the account key.
+
+### Android
+
+Register each package ID in Firebase, enable the FCM HTTP v1 API and put the public Android configuration in `android/app/google-services.json`. The example Gradle file loads the Google Services plugin when that file exists. A file shared by multiple builds needs a matching Android client for each package. The native plugin disables automatic FCM initialization before consent. Keep the server service account outside the application and source control. See the [Firebase Android setup](https://firebase.google.com/docs/cloud-messaging/android/get-started).
+
+### iOS
+
+Enable Push Notifications for the exact bundle ID and use a matching provisioning profile. The example uses `CLOUDGATE_APNS=YES` on the signed Runner target to add the APNs entitlement. Preserve any other entitlements in your app when adapting the example. Keep Flutter's application delegate forwarding and notification center delegate in place. Debug uses development APNs with Cloudgate sandbox. Release and Profile use production APNs and require a production Cloudgate integration. A sandbox broker should use a development-signed device build. See [Apple's registration guide](https://developer.apple.com/documentation/usernotifications/registering-your-app-with-apns).
+
+### Server
+
+Set these values via the Cloudgate server's secret configuration. The example uses a fictitious tenant and file paths. Replace the keys with the numeric tenant ID, exact app identifiers and server-only credential locations. Use separate entries for production. Restart the API after changes.
+
+```json
+{
+  "IdpPush": {
+    "Tenants": {
+      "42": {
+        "sbx": {
+          "android": {
+            "com.example.reader": {
+              "ProjectId": "example-project",
+              "ServiceAccountPath": "/run/secrets/fcm.json"
+            }
+          },
+          "ios": {
+            "com.example.reader": {
+              "TeamId": "ABCDEFGHIJ",
+              "KeyId": "1234567890",
+              "KeyPath": "/run/secrets/AuthKey.p8"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+The API encrypts routing tokens, renews registrations for 90 days and queues jobs in the same transaction as inbox receipts. The worker rechecks the tenant, environment, current owner and unread status, discards invalid devices, and backs off on temporary errors. Jobs expire after a day. Provider acceptance does not guarantee display. Background delivery depends on network, platform settings and OS policies. Reading and marking notices still use the authenticated inbox.
+
+To verify delivery on a configured system, opt in on a test phone, put the app in the background, then have an authorized test workflow send a single notice to that test user. Check the generic alert, open the inbox to review the notice, turn off Cloudgate push and confirm subsequent inbox notices appear without a device alert.
 
 ## Optional live updates through Node
 

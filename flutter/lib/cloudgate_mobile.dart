@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 
 import 'src/device_reminders.dart';
 import 'src/notification_inbox.dart';
+import 'src/cloudgate_push.dart';
 
 export 'src/device_reminders.dart';
 export 'src/notification_inbox.dart';
+export 'src/cloudgate_push.dart';
 part 'src/notification_widgets.dart';
 
 const _package = 'cloudgate_mobile';

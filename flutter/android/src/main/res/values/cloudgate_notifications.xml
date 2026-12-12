@@ -1,4 +1,8 @@
 <resources>
+    <string name="cloudgate_push_channel_id" translatable="false">cloudgate_updates</string>
+    <string name="cloudgate_push_channel">Updates</string>
+    <string name="cloudgate_push_title">New update</string>
+    <string name="cloudgate_push_body">Open the app to review.</string>
     <!-- Hosts can supply generic, localized notification copy. No user text is stored. -->
     <string name="cloudgate_reminder_title">Reminder</string>
     <string name="cloudgate_reminder_body">Open the app to review.</string>

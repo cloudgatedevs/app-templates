@@ -17,7 +17,7 @@ The widget tests cover navigation, bookmarks, dark mode, reduced motion, reminde
 
 On **Explore**, tap **Reading reminder**, choose **In 10 minutes**, and allow notifications when prompted. A new time replaces the previous reminder. Use **Cancel reminder** to remove it. The example uses one local reminder and works without signing in.
 
-To show a Cloudgate inbox as well, pass a stable account key and a session-bound controller to `FieldNotes(account: accountKey, notifications: inbox)`. Field notes starts the controller. The signed-in host must dispose it when the session ends. The bell then opens the inbox and the alarm icon opens the reading reminder.
+For a Cloudgate inbox with optional remote push, pass a stable account key and session-bound controllers to `FieldNotes(account: accountKey, notifications: inbox, push: push)`. Field notes starts the controllers. The signed-in host must disable push on explicit sign-out and dispose both controllers when the session ends. The bell opens the inbox and the alarm icon opens the reading reminder.
 
 ## Start a renamed app
 

@@ -5,11 +5,13 @@ class CloudgateNotificationBell extends StatelessWidget {
     super.key,
     required this.inbox,
     this.reminders,
+    this.push,
     this.iconColor,
   });
   final CloudgateNotificationInbox inbox;
   final DeviceReminders? reminders;
   final Color? iconColor;
+  final CloudgatePush? push;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -22,7 +24,11 @@ class CloudgateNotificationBell extends StatelessWidget {
             : 'Cloudgate notifications, $n unread',
         onPressed: () => openPage<void>(
           context,
-          (_) => CloudgateNotificationsPage(inbox: inbox, reminders: reminders),
+          (_) => CloudgateNotificationsPage(
+            inbox: inbox,
+            reminders: reminders,
+            push: push,
+          ),
         ),
         icon: Badge(
           isLabelVisible: n > 0,
@@ -122,14 +128,110 @@ class _DeviceReminderSettingsState extends State<DeviceReminderSettings> {
   );
 }
 
+/// Separate consent for registering a device with Cloudgate. Permission for
+/// a local reminder alone never enrolls a user for remote notifications.
+class CloudgatePushSettings extends StatelessWidget {
+  const CloudgatePushSettings({super.key, required this.push});
+  final CloudgatePush push;
+
+  Future<void> _change(BuildContext context, bool value) async {
+    if (value) {
+      final approved = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Get updates on this device?'),
+          content: const Text(
+            'Cloudgate will link a device token to your account to send alerts for new inbox updates, even when the app is closed. Alerts hide message details. You can turn them off here.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Allow updates'),
+            ),
+          ],
+        ),
+      );
+      if (!context.mounted || approved != true) return;
+    }
+    final ok = value ? await push.enable() : await push.disable();
+    if (!context.mounted || ok) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          value
+              ? 'Couldn’t enable updates. Check notification access and your connection.'
+              : 'Couldn’t confirm removal with Cloudgate. Retry when connected.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!push.supported) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: push,
+      builder: (context, _) {
+        final text = push.busy
+            ? 'Checking device registration…'
+            : push.retryRemoval
+            ? 'Removal hasn’t been confirmed. Retry when connected.'
+            : push.subscribed && !push.enabled
+            ? 'Alerts are blocked in device settings. You can still remove this subscription.'
+            : push.failed
+            ? 'Couldn’t confirm push settings.'
+            : !push.configured
+            ? 'Remote alerts aren’t configured for this build. You can still check the inbox here.'
+            : push.enabled
+            ? 'Generic alerts are on for this account, even when the app is closed.'
+            : 'Get an alert for new inbox updates, even when the app is closed.';
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.phonelink_ring_outlined),
+          title: const Text('Cloudgate push'),
+          subtitle: Text(text),
+          trailing: push.busy
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : push.retryRemoval
+              ? TextButton(
+                  onPressed: () => _change(context, false),
+                  child: const Text('Retry'),
+                )
+              : push.failed && !push.configured && !push.subscribed
+              ? IconButton(
+                  onPressed: push.refresh,
+                  tooltip: 'Retry push setup',
+                  icon: const Icon(Icons.refresh),
+                )
+              : push.configured || push.subscribed
+              ? Switch.adaptive(
+                  value: push.subscribed,
+                  onChanged: (value) => _change(context, value),
+                )
+              : null,
+        );
+      },
+    );
+  }
+}
+
 class CloudgateNotificationsPage extends StatefulWidget {
   const CloudgateNotificationsPage({
     super.key,
     required this.inbox,
     this.reminders,
+    this.push,
   });
   final CloudgateNotificationInbox inbox;
   final DeviceReminders? reminders;
+  final CloudgatePush? push;
 
   @override
   State<CloudgateNotificationsPage> createState() =>
@@ -219,6 +321,11 @@ class _CloudgateNotificationsPageState
                     children: [
                       if (widget.reminders != null) ...[
                         DeviceReminderSettings(reminders: widget.reminders!),
+                      ],
+                      if (widget.push?.supported == true)
+                        CloudgatePushSettings(push: widget.push!),
+                      if (widget.reminders != null ||
+                          widget.push?.supported == true) ...[
                         const Divider(height: 26),
                       ],
                       Text('Cloudgate inbox', style: editorial(25)),

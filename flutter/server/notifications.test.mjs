@@ -13,7 +13,7 @@ const item = {
   style: 'success', actionUrl: '/actions', actionLabel: 'View',
 };
 
-function setup(t, reply) {
+function setup(t, reply, pushAppIds) {
   const calls = [], sockets = [];
   class FakeSocket extends EventTarget {
     constructor(url) {
@@ -32,7 +32,7 @@ function setup(t, reply) {
     close() { this.closed = true; }
   }
   const adapter = createNotificationAdapter({
-    api, environment: 'sbx', WebSocketImpl: FakeSocket,
+    api, environment: 'sbx', WebSocketImpl: FakeSocket, pushAppIds,
     async fetchImpl(url, options) {
       const call = { url, ...options, body: JSON.parse(options.body) };
       calls.push(call);
@@ -46,7 +46,7 @@ function setup(t, reply) {
   return { ...adapter, calls, sockets, poll, first, second };
 }
 
-test('only the four app-user operations reach the fixed IdP tenant with a server-held bearer', async t => {
+test('inbox operations reach the fixed IdP tenant with a server-held bearer', async t => {
   const replies = {
     list: { totalCount: 1, items: [{ ...item, privateData: 'hidden' }] },
     'unread-count': { unreadCount: 3 },
@@ -68,6 +68,88 @@ test('only the four app-user operations reach the fixed IdP tenant with a server
     assert.equal(redirect, 'error');
     assert.equal(headers.Authorization, 'Bearer first-fixture');
     assert.deepEqual(body, { ...input, environment: 'sbx' });
+  }
+});
+
+const app = { platform: 'android', appId: 'dev.example.notes' };
+const ios = { platform: 'ios', appId: 'dev.example.notes.ios' };
+const pushAppIds = { android: [app.appId], ios: [ios.appId] };
+const device = { ...app, token: 'fixture-device:Ab0._-' };
+
+test('push is disabled by default and requires an exact per-platform server allowlist', async t => {
+  const disabled = setup(t);
+  for (const [op, fields] of [['status', app], ['register', device], ['unregister', device]]) {
+    assert.deepEqual(await disabled.request(disabled.first, 'push/' + op, fields), [403]);
+  }
+  assert.deepEqual(disabled.calls, []);
+  const { request, first, calls } = setup(t, undefined, pushAppIds);
+  assert.deepEqual(await request(undefined, 'push/register', device), [401]);
+  assert.deepEqual(await request({ ...first, expires: 0 }, 'push/register', device), [401]);
+  for (const appId of [ios.appId, app.appId + '.extra', app.appId.toUpperCase()]) {
+    assert.deepEqual(await request(first, 'push/status', { ...app, appId }), [403]);
+  }
+  assert.deepEqual(await request(first, 'push/send', device), [404]);
+  assert.deepEqual(calls, []);
+  assert.throws(() => setup(t, undefined, { android: ['*'] }), /explicit push app IDs/);
+});
+
+test('push accepts boundary token lengths, posts to the same session and returns only booleans', async t => {
+  const { request, first, second, calls, close } = setup(t, call => Response.json({
+    result: { configured: false, registered: true, unregistered: true, token: call.body.token, debug: 'private' },
+  }), pushAppIds);
+  for (const [op, fields, expected] of [
+    ['status', app, { configured: false }],
+    ['status', ios, { configured: false }],
+    ['register', device, { registered: true }],
+    ['register', { ...app, token: 'a'.repeat(20) }, { registered: true }],
+    ['unregister', { ...app, token: 'Z'.repeat(4096) }, { unregistered: true }],
+    ['register', { ...ios, token: 'A0'.repeat(16) }, { registered: true }],
+    ['unregister', { ...ios, token: 'bF'.repeat(256) }, { unregistered: true }],
+  ]) {
+    const entry = fields.platform === 'ios' ? second : first;
+    assert.deepEqual(await request(entry, 'push/' + op, fields), [200, expected]);
+    const { url, method, redirect, headers, body } = calls.at(-1);
+    assert.equal(url, api + 'notifications/push/' + op);
+    assert.equal(method, 'POST');
+    assert.equal(redirect, 'error');
+    assert.equal(headers.Authorization, 'Bearer ' + entry.accessToken);
+    assert.deepEqual(body, { ...fields, environment: 'sbx' });
+  }
+  const before = calls.length;
+  first.expires = 0;
+  close(first);
+  close(second);
+  assert.equal(calls.length, before);
+});
+
+test('push rejects invalid platform tokens and untrusted overrides before contacting IdP', async t => {
+  const { request, first, calls } = setup(t, undefined, pushAppIds);
+  for (const fields of [device, { ...app, appId: null }, { ...app, platform: 'web' }, { ...ios, environment: 'prod' }])
+    assert.deepEqual(await request(first, 'push/status', fields), [400]);
+  for (const op of ['push/register', 'push/unregister']) {
+    for (const fields of [
+      app, { ...device, userId: 10 }, { ...device, environment: 'prod' }, { ...device, pushAppIds },
+      { ...device, token: [device.token] }, { ...device, platform: 'web' }, { ...device, token: null },
+    ]) assert.deepEqual(await request(first, op, fields), [400]);
+    for (const token of ['a'.repeat(19), '0'.repeat(4097), device.token + '\n', device.token + '/', device.token + ' '])
+      assert.deepEqual(await request(first, op, { ...app, token }), [400]);
+    for (const token of ['a'.repeat(30), '1'.repeat(33), '0'.repeat(514), 'x'.repeat(64), 'ab:0'.repeat(16)])
+      assert.deepEqual(await request(first, op, { ...ios, token }), [400]);
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('push rejects malformed or rejected replies without returning tokens or exceptions', async t => {
+  const replies = [
+    { configured: 'true' }, { registered: false }, { unregistered: 1 },
+    { success: false, result: { registered: true } },
+  ];
+  const { request, first } = setup(t, () => {
+    if (!replies.length) throw new Error(device.token);
+    return Response.json({ ...replies.shift(), debug: device.token });
+  }, pushAppIds);
+  for (const op of ['status', 'register', 'unregister', 'register', 'register']) {
+    assert.deepEqual(await request(first, 'push/' + op, op === 'status' ? app : device), [502]);
   }
 });
 

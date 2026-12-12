@@ -37,6 +37,6 @@ Import `package:material_ui/material_ui.dart` and `package:cloudgate_mobile/clou
 
 ## Notifications
 
-Use `DeviceReminders` to schedule an alert on the current device. For signed-in users, add `CloudgateNotificationBell` with a session-bound `CloudgateNotificationInbox`. Your app supplies sign-in and authenticated requests. The inbox can poll Cloudgate directly or use the included Node adapter for live updates.
+Use `DeviceReminders` to schedule an alert on the current device. For signed-in users, add `CloudgateNotificationBell` with a session-bound `CloudgateNotificationInbox`. Supply `CloudgatePush` for opt-in background alerts through FCM or APNs. Your app supplies sign-in and authenticated requests. The inbox can poll Cloudgate directly or use the included Node adapter for live updates.
 
 See the [notification integration guide](NOTIFICATIONS.md) for platform setup, account cleanup and what works when the app is closed.

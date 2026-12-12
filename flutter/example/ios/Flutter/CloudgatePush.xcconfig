@@ -1,0 +1,5 @@
+// Opt in only for a signed Runner target with a push-enabled provisioning profile.
+CLOUDGATE_APNS = NO
+CLOUDGATE_PUSH_ENTITLEMENTS_NO =
+CLOUDGATE_PUSH_ENTITLEMENTS_YES = Runner/CloudgatePush.entitlements
+CODE_SIGN_ENTITLEMENTS = $(CLOUDGATE_PUSH_ENTITLEMENTS_$(CLOUDGATE_APNS))

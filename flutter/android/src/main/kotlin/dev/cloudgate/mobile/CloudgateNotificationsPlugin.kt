@@ -16,17 +16,20 @@ class CloudgateNotificationsPlugin : FlutterPlugin, ActivityAware,
     MethodChannel.MethodCallHandler, PluginRegistry.RequestPermissionsResultListener {
     private lateinit var context: Context
     private lateinit var channel: MethodChannel
+    private lateinit var push: CloudgatePush
     private var activity: ActivityPluginBinding? = null
     private var pending: MethodChannel.Result? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
+        push = CloudgatePush(context, binding.binaryMessenger)
         channel = MethodChannel(binding.binaryMessenger, "cloudgate_mobile/notifications")
         channel.setMethodCallHandler(this)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         onDetachedFromActivity()
+        push.detach()
         channel.setMethodCallHandler(null)
     }
 
