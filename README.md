@@ -1,5 +1,11 @@
 # Cloudgate App Templates
 
+## Native mobile
+
+The [Flutter starter](flutter/) includes a reusable theme, animated navigation and a runnable Android and iOS example. It builds with the Flutter SDK outside the web template catalogue.
+
+## Web products
+
 Product starters and SSO integration examples for Cloudgate. Templates are optional; custom projects
 can start from scratch and use any suitable SDK.
 
