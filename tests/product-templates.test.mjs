@@ -6,7 +6,7 @@ test('product starters and integration examples have distinct, independently usa
   const {templates}=JSON.parse(await readFile(new URL('templates.json',root)));
   assert.equal(new Set(templates.map(t=>t.id)).size,templates.length);
   const products = templates.filter(t => t.starterKind === 'template');
-  assert.deepEqual(products.map(t => t.id).sort(), ['business-app','customer-app','field-notes','react-template','website']);
+  assert.deepEqual(products.map(t => t.id).sort(), ['business-app','customer-app','field-notes','flutter-app','react-template','website']);
   assert.deepEqual([...new Set(products.map(t => t.templateType))].sort(), ['business-app','business-workspace','customer-app','website']);
   for(const entry of templates){
     assert.deepEqual(entry,JSON.parse(await readFile(new URL(`${entry.folder}/template.json`,root))));
@@ -19,7 +19,14 @@ test('product starters and integration examples have distinct, independently usa
       assert.ok(pkg.scripts['build:dev']);
       await access(new URL(`${entry.folder}/.env.example`, root));
     }
-    await access(new URL(`${entry.folder}/tailwind.config.js`,root));
+    if (entry.id === 'flutter-app') {
+      assert.equal(entry.framework, 'Flutter');
+      assert.equal(entry.folder, 'flutter');
+      assert.equal(pkg.cloudgate.framework, 'flutter-web');
+      for (const file of ['pubspec.yaml', 'example/pubspec.lock', 'example/lib/main.dart', 'scripts/web.mjs']) {
+        await access(new URL('flutter/' + file, root));
+      }
+    } else await access(new URL(`${entry.folder}/tailwind.config.js`,root));
     for(const size of ['desktop','mobile'])await access(new URL(`${entry.folder}/preview-${size}.png`,root));
     if(entry.starterKind==='integration'){assert.equal(entry.templateGroup,'integrations');assert.equal(entry.templateType,'');}
     if(entry.templateGroup==='business')assert.equal(entry.sdkPackage,'@cloudgatedevs/cloudgate-client-react');
@@ -32,18 +39,20 @@ test('product starters and integration examples have distinct, independently usa
 test('the installable starters ship the same standalone Web Push adapter', async () => {
   const { templates } = JSON.parse(await readFile(new URL('templates.json', root)));
   const apps = templates.filter(t => t.tags.includes('web-push'));
-  assert.deepEqual(apps.map(t => t.id).sort(), ['customer-app', 'field-notes']);
+  assert.deepEqual(apps.map(t => t.id).sort(), ['customer-app', 'field-notes', 'flutter-app']);
   const adapter = await readFile(new URL('customer-app/src/services/webPush.js', root), 'utf8');
   for (const app of apps) {
     const dir = new URL(app.folder + '/', root);
     assert.ok(app.tags.includes('pwa'));
     assert.equal(app.sdkPackage, '@cloudgatedevs/cloudgate-app');
-    const manifest = JSON.parse(await readFile(new URL('public/manifest.webmanifest', dir)));
+    const flutter = app.framework === 'Flutter';
+    const web = new URL(flutter ? 'example/web/' : 'public/', dir);
+    const manifest = JSON.parse(await readFile(new URL('manifest.webmanifest', web)));
     assert.equal(manifest.display, 'standalone');
-    for (const icon of manifest.icons) await access(new URL('public/' + icon.src.replace(/^\//, ''), dir));
-    await access(new URL('public/sw.js', dir));
-    await access(new URL('public/offline.html', dir));
-    const copy = await readFile(new URL('src/services/webPush.js', dir), 'utf8');
+    for (const icon of manifest.icons) await access(new URL(icon.src.replace(/^\//, ''), web));
+    await access(new URL('sw.js', web));
+    if (!flutter) await access(new URL('offline.html', web));
+    const copy = await readFile(new URL(flutter ? 'browser/webPush.js' : 'src/services/webPush.js', dir), 'utf8');
     assert.equal(copy.replaceAll('\r\n', '\n'), adapter.replaceAll('\r\n', '\n'));
   }
 });

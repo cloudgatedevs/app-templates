@@ -1,5 +1,7 @@
 # Field notes
 
+For the Cloudgate web template, start in the [parent directory](../README.md#preview-and-publish). Its npm scripts compile this example and add the sign-in, inbox and Web Push client.
+
 Open an illustrated note from Explore, save it in the reader and return to Saved. The theme button switches between light and dark. Bookmarks and the chosen theme reset when the app restarts.
 
 From this directory, with Flutter and an Android device or emulator ready, run
@@ -25,9 +27,10 @@ Generate fresh platform identifiers for the new application. The following Power
 
 ```powershell
 flutter create --platforms=android,ios --org com.example --project-name my_reader ../my_reader
-Copy-Item -LiteralPath lib/main.dart -Destination ../my_reader/lib/main.dart
+Copy-Item -Path lib/*.dart -Destination ../my_reader/lib/
 (Get-Content -Raw test/widget_test.dart).Replace('package:mobile_starter/', 'package:my_reader/') | Set-Content ../my_reader/test/widget_test.dart -Encoding utf8
 (Get-Content -Raw test/notification_test.dart).Replace('package:mobile_starter/', 'package:my_reader/') | Set-Content ../my_reader/test/notification_test.dart -Encoding utf8
+(Get-Content -Raw test/browser_profile_test.dart).Replace('package:mobile_starter/', 'package:my_reader/') | Set-Content ../my_reader/test/browser_profile_test.dart -Encoding utf8
 Set-Location ../my_reader
 flutter pub add 'material_ui:^1.1.0'
 flutter pub add cloudgate_mobile --path ..

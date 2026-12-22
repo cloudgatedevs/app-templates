@@ -10,6 +10,47 @@ permissions:
   contents: read
 
 jobs:
+  flutter-web:
+    name: Flutter App
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: flutter/package-lock.json
+      - name: Install the Cloudgate web build SDK
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o flutter.tar.xz https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.4-stable.tar.xz
+          echo '42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468  flutter.tar.xz' | sha256sum -c -
+          tar -xJf flutter.tar.xz
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          ./flutter/bin/flutter precache --web
+      - name: Verify Dart package and web starter
+        run: |
+          flutter pub get --no-example
+          (cd example && flutter pub get --enforce-lockfile)
+          flutter analyze --no-pub
+          flutter test --no-pub
+          (cd example && flutter analyze --no-pub && flutter test --no-pub)
+      - name: Verify both web builds and browser alerts
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run build:dev
+          npm exec -- playwright install --with-deps chromium
+          npm run test:browser
+
   verify:
     name: ${{ matrix.template }}
     runs-on: ubuntu-24.04

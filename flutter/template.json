@@ -1,0 +1,63 @@
+{
+  "id": "flutter-app",
+  "name": "Flutter App",
+  "version": "1.0.0",
+  "folder": "flutter",
+  "templateType": "customer-app",
+  "audience": "Readers and members",
+  "description": "Build an installable Flutter Web app from the Field Notes starter. Readers can explore illustrated notes, save favourites and receive browser alerts.",
+  "useCases": [
+    "Reading collections",
+    "Learning guides",
+    "Member updates"
+  ],
+  "features": [
+    "Responsive Flutter layouts for desktop and mobile browsers",
+    "Bookmarks, light and dark themes, and reading reminders while open",
+    "Cloudgate sign-in, profile and notification inbox"
+  ],
+  "optionalFeatures": [
+    "Web Push alerts for readers who opt in",
+    "Custom notes, artwork and branding"
+  ],
+  "requirements": [
+    "Cloudgate web publishing with the Flutter SDK, or Flutter 3.50.4 and Node.js 24 for local builds",
+    "Cloudgate sign-in for the inbox and an HTTPS host configured for Web Push for browser alerts"
+  ],
+  "sdkPackage": "@cloudgatedevs/cloudgate-app",
+  "ownerAccess": "Manage the app in Cloudgate. The in-app profile is for readers.",
+  "framework": "Flutter",
+  "devCommand": "npm ci && npm run dev",
+  "devPort": 3000,
+  "demoUrl": "",
+  "tags": [
+    "customer-app",
+    "flutter",
+    "dart",
+    "web",
+    "mobile",
+    "pwa",
+    "web-push",
+    "notifications",
+    "reading",
+    "starter"
+  ],
+  "configSetup": {
+    "kind": "vite-env",
+    "targets": [
+      ".env"
+    ],
+    "example": ".env.example"
+  },
+  "appSettings": {
+    "enable_public_website": "true",
+    "require_public_website_login": "false"
+  },
+  "previews": {
+    "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/flutter/preview-desktop.png",
+    "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/flutter/preview-mobile.png"
+  },
+  "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/flutter/preview-desktop.png",
+  "starterKind": "template",
+  "templateGroup": "customer-app"
+}

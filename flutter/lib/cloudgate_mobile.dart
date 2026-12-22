@@ -112,11 +112,13 @@ class MobileShell extends StatefulWidget {
     required this.tabs,
     required this.index,
     required this.onSelect,
+    this.maxWidth = 640,
   }) : assert(tabs.length >= 2 && tabs.length <= 5),
        assert(index >= 0 && index < tabs.length);
   final List<MobileTab> tabs;
   final int index;
   final ValueChanged<int> onSelect;
+  final double maxWidth;
   @override
   State<MobileShell> createState() => _MobileShellState();
 }
@@ -160,7 +162,7 @@ class _MobileShellState extends State<MobileShell>
     return Scaffold(
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+          constraints: BoxConstraints(maxWidth: widget.maxWidth),
           child: FadeTransition(
             opacity: _curve,
             child: SlideTransition(

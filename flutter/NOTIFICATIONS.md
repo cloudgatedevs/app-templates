@@ -1,6 +1,17 @@
 # Notifications in Cloudgate mobile
 
-The **Cloudgate inbox** shows updates for the signed-in app user while the app is active. **Device reminders** schedule local alerts. **Cloudgate push** is an independent opt-in for generic background alerts about new Cloudgate inbox items. Android uses Firebase Cloud Messaging (FCM) and iOS uses Apple Push Notification service (APNs). Browser builds keep the live inbox and local timers while open.
+The **Cloudgate inbox** shows updates for the signed-in app user. **Device reminders** schedule local alerts. **Cloudgate push** is an independent opt-in for generic background alerts about new Cloudgate inbox items.
+
+## Flutter Web
+
+The [web template](README.md#preview-and-publish) already connects the inbox and browser alerts. The browser SDK handles hosted sign-in, token refresh and the tenant and environment for every request. The Flutter profile uses the shared inbox controller. Reading reminders run while the page is open. Web Push can arrive with the tab closed when the browser and device allow background delivery.
+
+1. Publish to HTTPS and allow the origin in the tenant’s sign-in and API settings. Use `localhost` for local sandbox checks. Open the app directly in a supported browser. On iPhone or iPad, install it on the Home Screen and launch it there.
+2. Configure the API’s `IdpPush:Tenants:<tenantId>:sbx:web:<hostname>` entry with `KeyPath` pointing to a server-only VAPID P-256 private PEM and a `Subject` contact URL or mailto address. Use the exact hostname without scheme, port or path. Give every custom hostname and production slot its own entry. Restart the API after configuration changes. Only the public key is returned to the browser.
+3. Open **Profile**, sign in and select **Turn on alerts**. The app asks permission only on an explicit tap. The root worker handles generic alerts and opens `/?inbox=1` to load the authenticated inbox. It never caches private responses or includes message text on the lock screen.
+4. Close the tab and send one test message from a trusted Cloudgate workflow to that sandbox account. Open the alert and mark the message read. Select **Turn off alerts** and confirm a second message appears only in the inbox. Sign-out also removes the browser subscription.
+
+If the option is unavailable, check browser support, notification permissions, the deployed hostname, environment and API configuration. The reader and signed-in inbox can run independently of push.
 
 ## Connect the inbox
 
@@ -21,7 +32,7 @@ In a trusted Cloudgate workflow, use the **IdPNotification** node. Choose the **
 
 Keep device-only reminders separate. A local reminder never creates a Cloudgate notice. A Cloudgate notice does not request operating system notification access.
 
-## Add background push
+## Native background push
 
 Install the Cloudgate API migration `20261212201000_IdpDevicePush` and configure the exact application ID for the target tenant and environment. Use a stable, shared ASP.NET data protection key ring across API replicas. Follow the Android or Apple setup below before testing with a signed app. The app works without provider configuration and hides the opt-in switch in that case.
 
@@ -57,6 +68,12 @@ Set these values via the Cloudgate server's secret configuration. The example us
     "Tenants": {
       "42": {
         "sbx": {
+          "web": {
+            "reader.example.org": {
+              "Subject": "mailto:push@example.org",
+              "KeyPath": "/run/secrets/web-push.pem"
+            }
+          },
           "android": {
             "com.example.reader": {
               "ProjectId": "example-project",

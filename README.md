@@ -1,9 +1,5 @@
 # Cloudgate App Templates
 
-## Native mobile
-
-The [Flutter starter](flutter/) includes a reusable theme, animated navigation and a runnable Android and iOS example. It builds with the Flutter SDK outside the web template catalogue.
-
 ## Web products
 
 Product starters and SSO integration examples for Cloudgate. Templates are optional; custom projects
@@ -15,6 +11,7 @@ can start from scratch and use any suitable SDK.
 | [Business App](business-app/) | Customers or operators, with separate management | Public/app pages, protected customer requests, a separate management area and selected SDK modules | Business SDK |
 | [Customer App](customer-app/) | Customers and members | Explore activities, manage an account, read the inbox and opt in to browser alerts | Lightweight App SDK |
 | [Field Notes Starter](field-notes/) | Readers and members | One editable illustrated note, a profile, an inbox and optional browser alerts | Lightweight App SDK |
+| [Flutter App](flutter/) | Readers and members | Responsive Field Notes reader, bookmarks, profile, inbox and optional Web Push in Flutter Web | Flutter + Lightweight App SDK |
 | [Website](website/) | Public visitors | Portfolio/business pages, projects, contact connection point and separate owner access | Lightweight App SDK |
 
 The types belong to **Business** (Workspace or App), **Customer App** and
@@ -28,7 +25,11 @@ The [Field Notes App Store edition](https://github.com/cloudgatedevs/apps/tree/m
 
 Choose **Customer App** for a catalogue or **Field Notes Starter** for a single reading page. Both use the regular Cloudgate web build and publish flow. Their service workers handle the offline fallback and generic browser alerts. Sign in to read messages in Profile. For delivery when the app is closed, configure Web Push on the API for the published hostname and opt in on the device. See [Customer App setup](customer-app/README.md#customer-inbox-and-optional-web-push).
 
-Each template is copied independently. Keep the two copies of `src/services/webPush.js` in sync. The catalogue tests check this and verify that each template ships its own manifest and icons.
+Each template is copied independently. Keep the two React copies of `src/services/webPush.js` and `flutter/browser/webPush.js` in sync. The catalogue tests check this and verify that each template ships its own manifest and icons.
+
+## Flutter Web
+
+[Flutter App](flutter/) uses the existing Flutter package and Field Notes example. The npm scripts compile the Dart app, bundle the Cloudgate browser SDK and publish static files from `dist/`. Local builds need Flutter 3.50.4 and Node.js 24. Run `npm run test:browser` after a build to verify the browser flow or refresh previews. Cloudgate publishes the web app only.
 
 ## SSO integration starters
 
@@ -49,7 +50,7 @@ their configured backend accepts the request.
 
 ## Owner access
 
-The lightweight templates show no Cloudgate bar to visitors. Owners visit
+The lightweight React templates show no Cloudgate bar to visitors. Owners visit
 `/backoffice`, use hosted login, and return to the public site with owner tools.
 Customers can sign in without gaining these controls. Building and agents require
 explicit permissions and a linked Cloudgate account. The Customer App's own mobile
@@ -70,7 +71,7 @@ template folder to refresh its tracked desktop and mobile previews. For Business
 Workspace, also enable the focused smoke mode.
 
 `npm run dev:sdk` uses the sibling `client-react` checkout for both business starters and
-`client-react-app` for Customer App, Field Notes Starter and Website. All five product templates use Tailwind CSS 3.
+`client-react-app` for Customer App, Field Notes Starter and Website. All five React product templates use Tailwind CSS 3.
 Each owns its Tailwind configuration, and both business templates use the business SDK preset.
 Normal dev/build use the installed npm package. Tests cover actual package artifacts,
 public/customer/owner access, login return, account linking, agents and builder launch.

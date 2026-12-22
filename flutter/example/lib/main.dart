@@ -1,7 +1,22 @@
 import 'package:cloudgate_mobile/cloudgate_mobile.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(const FieldNotes());
+import 'browser_stub.dart'
+    if (dart.library.js_interop) 'browser_bridge.dart'
+    as browser;
+
+part 'browser_profile.dart';
+
+void main() => runApp(
+  kIsWeb
+      ? BrowserFieldNotes(
+          call: browser.call,
+          watchSession: browser.watchSession,
+          openInbox: Uri.base.queryParameters['inbox'] == '1',
+        )
+      : const FieldNotes(),
+);
 
 class FieldNotes extends StatefulWidget {
   const FieldNotes({
@@ -9,12 +24,16 @@ class FieldNotes extends StatefulWidget {
     this.account = 'field-notes-local',
     this.notifications,
     this.push,
+    this.profile,
+    this.showProfile = false,
   });
   // A signed-in host can inject its session-bound Cloudgate inbox. It owns
   // the controller and disposes it on sign-out.
   final String account;
   final CloudgateNotificationInbox? notifications;
   final CloudgatePush? push;
+  final Widget? profile;
+  final bool showProfile;
 
   @override
   State<FieldNotes> createState() => _FieldNotesState();
@@ -22,7 +41,8 @@ class FieldNotes extends StatefulWidget {
 
 class _FieldNotesState extends State<FieldNotes> {
   ThemeMode mode = ThemeMode.system;
-  int tab = 0;
+  late int tab = widget.profile != null && widget.showProfile ? 2 : 0;
+  final messenger = GlobalKey<ScaffoldMessengerState>();
   final saved = ValueNotifier<Set<_Note>>({});
   late DeviceReminders reminders = _device();
 
@@ -30,6 +50,9 @@ class _FieldNotesState extends State<FieldNotes> {
     account: widget.account,
     title: 'Time to read',
     body: 'Open Field notes to continue.',
+    onWebDue: (_) => messenger.currentState?.showSnackBar(
+      const SnackBar(content: Text('Time to read')),
+    ),
   );
 
   @override
@@ -65,12 +88,14 @@ class _FieldNotesState extends State<FieldNotes> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Field notes',
+      scaffoldMessengerKey: messenger,
       debugShowCheckedModeBanner: false,
       themeMode: mode,
       theme: mobileTheme(Brightness.light),
       darkTheme: mobileTheme(Brightness.dark),
       home: MobileShell(
         index: tab,
+        maxWidth: widget.profile == null || tab == 2 ? 640 : 1080,
         onSelect: (next) => setState(() => tab = next),
         tabs: [
           MobileTab(
@@ -89,6 +114,8 @@ class _FieldNotesState extends State<FieldNotes> {
             Icons.bookmark_outline,
             _Shelf(saved: saved, savedOnly: true),
           ),
+          if (widget.profile != null)
+            MobileTab('Profile', Icons.person_outline_rounded, widget.profile!),
         ],
       ),
     );
@@ -214,67 +241,113 @@ class _Shelf extends StatelessWidget {
               ),
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-            itemCount: notes.length,
-            separatorBuilder: (_, _) => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Divider(),
-            ),
-            itemBuilder: (context, i) {
-              final note = notes[i];
-              final featured = i == 0 && !savedOnly;
-              // Each tab keeps its own route animation identity.
-              final cover = _Cover(note: note, tag: (savedOnly, note.title));
-              return InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => openPage<void>(
-                  context,
-                  (_) => _Reader(note: note, saved: saved, cover: cover),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (featured) ...[
-                      AspectRatio(aspectRatio: 1.55, child: cover),
-                      const SizedBox(height: 16),
-                    ],
-                    Row(
-                      children: [
-                        if (!featured) ...[
-                          SizedBox.square(dimension: 70, child: cover),
-                          const SizedBox(width: 14),
-                        ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                note.time,
-                                style: Theme.of(context).textTheme.labelSmall
-                                    ?.copyWith(
-                                      letterSpacing: 1.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                note.title,
-                                style: editorial(featured ? 34 : 23),
-                              ),
-                            ],
-                          ),
-                        ),
-                        _BookmarkButton(saved: saved, note: note),
-                      ],
-                    ),
-                    if (featured)
-                      Text(
-                        note.body.split('\n').first,
-                        style: const TextStyle(fontSize: 16, height: 1.5),
-                      ),
+          Widget tile(int i, {bool wide = false}) {
+            final note = notes[i];
+            final featured = i == 0 && !savedOnly;
+            // Each tab keeps its own route animation identity.
+            final cover = _Cover(note: note, tag: (savedOnly, note.title));
+            return InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => openPage<void>(
+                context,
+                (_) => _Reader(note: note, saved: saved, cover: cover),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (featured || wide) ...[
+                    AspectRatio(aspectRatio: wide ? 1.8 : 1.55, child: cover),
+                    const SizedBox(height: 16),
                   ],
+                  Row(
+                    children: [
+                      if (!featured && !wide) ...[
+                        SizedBox.square(dimension: 70, child: cover),
+                        const SizedBox(width: 14),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              note.time,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    letterSpacing: 1.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              note.title,
+                              style: editorial(
+                                featured ? (wide ? 48 : 34) : (wide ? 28 : 23),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _BookmarkButton(saved: saved, note: note),
+                    ],
+                  ),
+                  if (featured)
+                    Text(
+                      note.body.split('\n').first,
+                      style: TextStyle(fontSize: wide ? 19 : 16, height: 1.5),
+                    ),
+                ],
+              ),
+            );
+          }
+
+          // Keep phone proportions in narrow windows. On the desktop the
+          // secondary prompts sit alongside the featured illustration.
+          return LayoutBuilder(
+            builder: (context, size) {
+              const padding = EdgeInsets.fromLTRB(20, 18, 20, 32);
+              if (size.maxWidth >= 820) {
+                return SingleChildScrollView(
+                  padding: padding,
+                  child: savedOnly
+                      ? Wrap(
+                          spacing: 24,
+                          runSpacing: 28,
+                          children: [
+                            for (var i = 0; i < notes.length; i++)
+                              SizedBox(
+                                width: (size.maxWidth - 88) / 3,
+                                child: tile(i, wide: true),
+                              ),
+                          ],
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 7, child: tile(0, wide: true)),
+                            const SizedBox(width: 40),
+                            Expanded(
+                              flex: 4,
+                              child: Column(
+                                children: [
+                                  for (var i = 1; i < notes.length; i++) ...[
+                                    if (i > 1) const SizedBox(height: 32),
+                                    tile(i, wide: true),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                );
+              }
+              return ListView.separated(
+                padding: padding,
+                itemCount: notes.length,
+                separatorBuilder: (_, _) => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Divider(),
                 ),
+                itemBuilder: (_, i) => tile(i),
               );
             },
           );
@@ -302,7 +375,8 @@ class _ReminderPageState extends State<_ReminderPage> {
     final device = widget.device;
     final ok = due == null
         ? await device.cancel(1)
-        : await device.requestPermission() && await device.schedule(1, due);
+        : (kIsWeb || await device.requestPermission()) &&
+              await device.schedule(1, due);
     if (!mounted) return;
     setState(() {
       busy = false;
@@ -335,7 +409,9 @@ class _ReminderPageState extends State<_ReminderPage> {
           Text('Make time to read', style: editorial(30)),
           const SizedBox(height: 8),
           const Text(
-            'Choose one reminder on this device. Picking a new time replaces the previous reminder.',
+            kIsWeb
+                ? 'Keep this tab open to see your reminder. Choosing a new time replaces the previous one.'
+                : 'Choose one reminder on this device. Picking a new time replaces the previous reminder.',
           ),
           const SizedBox(height: 22),
           FilledButton(
