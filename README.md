@@ -10,9 +10,8 @@ can start from scratch and use any suitable SDK.
 | [Business Workspace](react-template/) | Staff and operators | Sign-in, workspace navigation, people, media, branding and notifications | Business SDK |
 | [Business App](business-app/) | Customers or operators, with separate management | Public/app pages, protected customer requests, a separate management area and selected SDK modules | Business SDK |
 | [Customer App](customer-app/) | Customers and members | Explore activities, manage an account, read the inbox and opt in to browser alerts | Lightweight App SDK |
-| [Field Notes Starter](field-notes/) | Readers and members | One editable illustrated note, a profile, an inbox and optional browser alerts | Lightweight App SDK |
-| [Flutter App](flutter/) | Readers and members | Responsive Field Notes reader, bookmarks, profile, inbox and optional Web Push in Flutter Web | Flutter + Lightweight App SDK |
-| [Website](website/) | Public visitors | Portfolio/business pages, projects, contact connection point and separate owner access | Lightweight App SDK |
+| [Flutter App](flutter/) | Teams and members | Editable dashboard, saved projects, profile, inbox and optional Web Push in Flutter Web | Flutter + Lightweight App SDK |
+| [Website](website/) | Public visitors | Portfolio/business pages, projects, contact connection point, optional member inbox and separate owner access | Lightweight App SDK |
 
 The types belong to **Business** (Workspace or App), **Customer App** and
 **Website**. Template pickers keep a flat, side-by-side card grid. Business Workspace defaults to internal staff work. Business App combines
@@ -21,15 +20,19 @@ interface may be public or require sign-in. Both use the same business SDK.
 
 The [Field Notes App Store edition](https://github.com/cloudgatedevs/apps/tree/main/field-notes) includes the full reading collection, bookmarks, themes and reminders.
 
-## Installable React web apps
+## Web Push
 
-Choose **Customer App** for a catalogue or **Field Notes Starter** for a single reading page. Both use the regular Cloudgate web build and publish flow. Their service workers handle the offline fallback and generic browser alerts. Sign in to read messages in Profile. For delivery when the app is closed, configure Web Push on the API for the published hostname and opt in on the device. See [Customer App setup](customer-app/README.md#customer-inbox-and-optional-web-push).
+All five products use the shared SDK for browser subscriptions, renewal, account changes, logout and the root service worker. Users sign in and choose **Turn on alerts** from their inbox. The worker shows a generic alert. It opens the signed-in inbox to display private content. Configure Cloudgate Web Push on the API for the exact tenant, environment and HTTPS hostname. Keep the VAPID private key on the server.
 
-Each template is copied independently. Keep the two React copies of `src/services/webPush.js` and `flutter/browser/webPush.js` in sync. The catalogue tests check this and verify that each template ships its own manifest and icons.
+- Business Workspace and Business App use the notifications module and the signed-in account route. Staff access checks still apply.
+- Customer App and Flutter App are installable PWAs with an inbox in Profile. Customer App also includes an offline fallback.
+- Website has a member inbox in the footer when connected. Set `VITE_WEBSITE_INBOX=false` for public-only content and separate owner sign-in.
+
+The React build uses `webPushWorkerPlugin`. Flutter's npm build writes the output of `webPushWorkerSource` to `dist/sw.js`. Configure the application's inbox route in the build script. Do not add a second root worker.
 
 ## Flutter Web
 
-[Flutter App](flutter/) uses the existing Flutter package and Field Notes example. The npm scripts compile the Dart app, bundle the Cloudgate browser SDK and publish static files from `dist/`. Local builds need Flutter 3.50.4 and Node.js 24. Run `npm run test:browser` after a build to verify the browser flow or refresh previews. Cloudgate publishes the web app only.
+[Flutter App](flutter/) uses the shared Flutter package and a generic project dashboard. The npm scripts compile the Dart app, bundle the Cloudgate browser SDK and publish static files from `dist/`. Local builds need Flutter 3.50.4 and Node.js 24. Run `npm run test:browser` after a build to verify the browser flow or refresh previews. Cloudgate publishes the web app only.
 
 ## SSO integration starters
 
@@ -62,7 +65,7 @@ Each product starter folder is self-contained: copy `.env.example` to `.env`, co
 settings, then run `npm ci`, `npm run dev` and `npm run build`. Static hosting must
 serve `index.html` for routes including `/backoffice`. Do not put secrets in VITE values.
 Run `npm test` after installing Playwright Chromium (`npx playwright install chromium`).
-Website, Field Notes Starter and Customer App also accept `PLAYWRIGHT_CHANNEL=chrome`. Business App
+Website and Customer App also accept `PLAYWRIGHT_CHANNEL=chrome`. Business App
 uses Chrome by default. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's
 Chromium build. Business Workspace accepts `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
 and supports a focused smoke test with `CLOUDGATE_TEST_FOCUSED=true node tests/backoffice.browser.mjs`.
@@ -71,7 +74,7 @@ template folder to refresh its tracked desktop and mobile previews. For Business
 Workspace, also enable the focused smoke mode.
 
 `npm run dev:sdk` uses the sibling `client-react` checkout for both business starters and
-`client-react-app` for Customer App, Field Notes Starter and Website. All five React product templates use Tailwind CSS 3.
+`client-react-app` for Customer App and Website. All four React product templates use Tailwind CSS 3.
 Each owns its Tailwind configuration, and both business templates use the business SDK preset.
 Normal dev/build use the installed npm package. Tests cover actual package artifacts,
 public/customer/owner access, login return, account linking, agents and builder launch.
@@ -89,9 +92,7 @@ desktop/mobile screenshots before selection. `demoUrl` stays empty until that ex
 version has a deployed demo; screenshots are source previews, not live deployments.
 Preview URLs become available after the user pushes these files to GitHub.
 
-The starters currently lock published packages:
-`@cloudgatedevs/cloudgate-app@0.2.0` and
-`@cloudgatedevs/cloudgate-client-react@0.3.0`. Registry URLs in the lockfiles correspond
-to the tested release tarballs. See the SDK repository's `docs/template-rollout.md`
-for backend support, package publication and template rollout order. Nothing in this
-change publishes npm packages or deploys a live app automatically.
+Before pushing the catalogue, publish the tested packages `@cloudgatedevs/cloudgate-app@0.2.1` and
+`@cloudgatedevs/cloudgate-client-react@0.3.1`. Check the registry tarball integrity against
+each lockfile. See [the SDK rollout guide](https://github.com/cloudgatedevs/client-react/blob/main/docs/template-rollout.md).
+The templates repository does not publish SDKs.

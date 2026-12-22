@@ -156,6 +156,10 @@ await context.route('https://api.example.invalid/**', async route => {
     assert.equal(body.environment, 'sbx'); assert.equal(body.userId, undefined);
     if (notificationsUnavailable) return reply({ error: { message: 'Notification service temporarily unavailable' } }, 503);
     const action = url.pathname.split('/').pop();
+    if (url.pathname.endsWith('/notifications/push/status')) {
+      assert.deepEqual(body, { platform: 'web', appId: '127.0.0.1', environment: 'sbx' });
+      return reply({ configured: false });
+    }
     if (action === 'unread-count') return reply({ result: { unreadCount: notifications.filter(item => !item.isRead).length } });
     if (action === 'list') { const items = notifications.filter(item => !body.unreadOnly || !item.isRead); return reply({ result: { totalCount: items.length, items: items.slice(body.skip, body.skip + body.take) } }); }
     if (action === 'read') { const item = notifications.find(item => item.id === body.id); Object.assign(item, { isRead: true, readAtUtc: item.readAtUtc || new Date().toISOString() }); return reply({ read: true }); }
@@ -238,6 +242,13 @@ try {
     if (capturePreviews) await page.screenshot({path:'preview-mobile.png',animations:'disabled'});
     await go('/smtp'); await visible(page.getByRole('heading',{name:'Make room for your next idea',exact:true}));
     assert.equal(calls.filter(call=>call.path.includes('/admin/smtp')).length,0);
+    settings.enable_public_website = 'false';
+    await page.goto(origin + '/account/notifications');
+    await visible(page.getByRole('heading', { name: 'Order ready', exact: true }));
+    await visible(page.getByRole('region', { name: 'Browser alerts' }));
+    assert.equal(new URL(page.url()).pathname, '/backoffice/notifications');
+    assert.equal(await page.getByRole('button', { name: 'Turn on alerts' }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors,[]);
     console.log('PASS focused Business Workspace, optional routes disabled, Widget Library menu removed');
   } else {

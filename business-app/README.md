@@ -63,6 +63,23 @@ pretends to save data. Failed submissions retain entered details. After an uncer
 response, inspect existing requests before retrying. The demo fixtures are examples,
 not production workflow definitions or permission enforcement for a real tenant.
 
+## Inbox and optional Web Push
+
+Signed-in customers open **Inbox** at `/account/notifications`. Staff can also use
+**Notifications** at `/admin/notifications`. These views share the signed-in user's
+inbox. A customer can read a message without gaining any management permissions.
+
+Keep `notifications` in `VITE_BUSINESS_MODULES` to enable the inbox and opt-in controls.
+The shared SDK supplies the root `/sw.js` worker and manages the subscription.
+Configure Cloudgate Web Push for the tenant, environment and exact app hostname.
+Keep the VAPID private key on the API server. Publish to HTTPS and open the app
+directly in a supported browser. On iPhone or iPad, launch it from the Home Screen.
+
+Choose **Turn on alerts** in the inbox and allow notifications. Send one sandbox
+message to that account through a trusted Cloudgate workflow. The alert opens
+the authenticated inbox and keeps message content private. **Turn off alerts**
+or sign out to unsubscribe. Inbox access works independently of browser permission.
+
 ## Tailor the starter
 
 App layout, typography, colours and transitions belong to `tailwind.config.js` and

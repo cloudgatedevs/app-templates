@@ -12,8 +12,8 @@ export function Home() {
   const needsRecovery = !loading && hasSession && !signedIn;
   const admin = signedIn && canAccessBackoffice(currentUser?.user);
   const returnUrl = new URL('/', window.location.origin).href;
-  const login = () => {
-    if (needsRecovery) logout(false);
+  const login = async () => {
+    if (needsRecovery) await logout(false);
     client.login(returnUrl);
   };
   return <div className="public-site">

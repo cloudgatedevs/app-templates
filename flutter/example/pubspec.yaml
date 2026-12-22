@@ -1,5 +1,5 @@
 name: mobile_starter
-description: A small reading app demonstrating the Cloudgate mobile starter.
+description: A responsive Flutter starter with sample projects, a Cloudgate inbox and browser alerts.
 publish_to: none
 version: 1.0.0+1
 

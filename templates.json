@@ -16,7 +16,9 @@
         "dashboard",
         "staff",
         "admin",
-        "react"
+        "react",
+        "web-push",
+        "notifications"
       ],
       "configSetup": {
         "kind": "vite-env",
@@ -25,7 +27,7 @@
         ],
         "example": ".env.example"
       },
-      "version": "1.2.0",
+      "version": "1.3.0",
       "adminPath": "/",
       "features": [
         "Staff sign-in and permission-aware navigation",
@@ -57,6 +59,7 @@
       ],
       "sdkPackage": "@cloudgatedevs/cloudgate-client-react",
       "optionalFeatures": [
+        "Opt-in Web Push alerts for signed-in users",
         "Analytics and workflow logs",
         "Payments and wallet",
         "SMTP and email templates",
@@ -64,7 +67,8 @@
       ],
       "requirements": [
         "Cloudgate project for connected features",
-        "Domain workflows and data for your product"
+        "Domain workflows and data for your product",
+        "Web Push requires HTTPS and Cloudgate configuration for this hostname and environment"
       ],
       "ownerAccess": "Staff sign in to the workspace. Developer tools require an explicit grant.",
       "previews": {
@@ -77,7 +81,7 @@
     {
       "id": "business-app",
       "name": "Business App",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "folder": "business-app",
       "templateType": "business-app",
       "templateGroup": "business",
@@ -98,6 +102,7 @@
         "Tailwind styling and reduced-motion support"
       ],
       "optionalFeatures": [
+        "Opt-in Web Push alerts for signed-in users",
         "Sign-in required for the main app, such as a cashier till",
         "Payments, analytics, logs and additional SDK modules",
         "Domain-specific workflows, data and business permissions",
@@ -106,7 +111,8 @@
       "requirements": [
         "Cloudgate project and app identity for connected features",
         "Existing workflow actions for requests; no domain backend is bundled",
-        "Server-enforced customer ownership and staff permissions"
+        "Server-enforced customer ownership and staff permissions",
+        "Web Push requires HTTPS and Cloudgate configuration for this hostname and environment"
       ],
       "sdkPackage": "@cloudgatedevs/cloudgate-client-react",
       "ownerAccess": "Customers sign in to /account. Staff need backoffice.access to enter /admin, plus permissions for each module. Owner building and agent tools require their own grants. Public visitors and customers receive no management bar.",
@@ -121,7 +127,9 @@
         "operator",
         "backoffice",
         "react",
-        "tailwind"
+        "tailwind",
+        "web-push",
+        "notifications"
       ],
       "configSetup": {
         "kind": "vite-env",
@@ -149,7 +157,7 @@
     {
       "id": "customer-app",
       "name": "Customer App",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "folder": "customer-app",
       "templateType": "customer-app",
       "audience": "Customers and members, especially on mobile",
@@ -213,98 +221,34 @@
       "templateGroup": "customer-app"
     },
     {
-      "id": "field-notes",
-      "name": "Field Notes Starter",
-      "version": "1.1.0",
-      "folder": "field-notes",
-      "templateType": "customer-app",
-      "audience": "Readers and members",
-      "description": "Start a reading app with one editable illustrated note, a profile and an inbox. Readers can install it and opt in to Web Push.",
-      "useCases": [
-        "Reading prompts",
-        "Short guides",
-        "Daily reflections"
-      ],
-      "features": [
-        "One reading page with replaceable text and artwork",
-        "Hosted sign-in and a customer inbox in Profile",
-        "Installable progressive web app with an offline fallback"
-      ],
-      "optionalFeatures": [
-        "Web Push alerts for customers who opt in on supported browsers",
-        "Agents and AI building for authorized owners",
-        "Domain workflows and data",
-        "Additional pages and styling"
-      ],
-      "requirements": [
-        "Cloudgate project for sign-in and the inbox",
-        "For Web Push, use HTTPS and configure Cloudgate Web Push for the app’s host, tenant and environment"
-      ],
-      "sdkPackage": "@cloudgatedevs/cloudgate-app",
-      "ownerAccess": "Visitors see no Cloudgate bar. Owners sign in at /backoffice, return to the public site and see owner tools. Customer sign-in alone does not grant owner tools.",
-      "framework": "React",
-      "devCommand": "npm install && npm run dev",
-      "devPort": 3000,
-      "demoUrl": "",
-      "tags": [
-        "customer-app",
-        "react",
-        "lightweight",
-        "mobile",
-        "pwa",
-        "web-push",
-        "notifications",
-        "reading",
-        "starter"
-      ],
-      "configSetup": {
-        "kind": "vite-env",
-        "targets": [
-          ".env"
-        ],
-        "example": ".env.example"
-      },
-      "adminPath": "/backoffice",
-      "appSettings": {
-        "enable_public_website": "true",
-        "require_public_website_login": "false"
-      },
-      "previews": {
-        "desktop": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/field-notes/preview-desktop.png",
-        "mobile": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/field-notes/preview-mobile.png"
-      },
-      "thumbnail": "https://raw.githubusercontent.com/cloudgatedevs/app-templates/main/field-notes/preview-desktop.png",
-      "starterKind": "template",
-      "templateGroup": "customer-app"
-    },
-    {
       "id": "flutter-app",
       "name": "Flutter App",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "folder": "flutter",
       "templateType": "customer-app",
-      "audience": "Readers and members",
-      "description": "Build an installable Flutter Web app from the Field Notes starter. Readers can explore illustrated notes, save favourites and receive browser alerts.",
+      "audience": "Teams, customers and members",
+      "description": "Start a Flutter Web app with a responsive dashboard, editable sample projects and a signed-in profile. Users can install it and opt in to browser alerts.",
       "useCases": [
-        "Reading collections",
-        "Learning guides",
-        "Member updates"
+        "Project trackers",
+        "Member dashboards",
+        "Task lists"
       ],
       "features": [
-        "Responsive Flutter layouts for desktop and mobile browsers",
-        "Bookmarks, light and dark themes, and reading reminders while open",
+        "Create, edit, filter and save sample projects during a session",
+        "Responsive layouts, light and dark themes and optional reminders",
         "Cloudgate sign-in, profile and notification inbox"
       ],
       "optionalFeatures": [
-        "Web Push alerts for readers who opt in",
-        "Custom notes, artwork and branding"
+        "Web Push alerts for signed-in users who opt in",
+        "Connect the sample actions to your data and workflows"
       ],
       "requirements": [
-        "Cloudgate web publishing with the Flutter SDK, or Flutter 3.50.4 and Node.js 24 for local builds",
-        "Cloudgate sign-in for the inbox and an HTTPS host configured for Web Push for browser alerts"
+        "Cloudgate hosting with the Flutter build runtime, or Flutter 3.50.4 and Node.js 24 for local builds",
+        "Cloudgate sign-in for the inbox",
+        "Web Push requires HTTPS and Cloudgate configuration for this hostname and environment"
       ],
       "sdkPackage": "@cloudgatedevs/cloudgate-app",
-      "ownerAccess": "Manage the app in Cloudgate. The in-app profile is for readers.",
+      "ownerAccess": "Edit the project in Cloudgate. The in-app profile is for users and their notification settings.",
       "framework": "Flutter",
       "devCommand": "npm ci && npm run dev",
       "devPort": 3000,
@@ -318,7 +262,7 @@
         "pwa",
         "web-push",
         "notifications",
-        "reading",
+        "dashboard",
         "starter"
       ],
       "configSetup": {
@@ -343,7 +287,7 @@
     {
       "id": "website",
       "name": "Website",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "folder": "website",
       "templateType": "website",
       "audience": "Public visitors discovering a business, person or event",
@@ -361,13 +305,15 @@
         "Separate owner sign-in"
       ],
       "optionalFeatures": [
+        "Member inbox and opt-in Web Push alerts",
         "Agents and AI building for authorized owners",
         "Domain workflows and data",
         "Additional pages and styling"
       ],
       "requirements": [
         "Cloudgate project for connected features",
-        "Backend workflows for forms or transactions"
+        "Backend workflows for forms or transactions",
+        "Web Push requires HTTPS and Cloudgate configuration for this hostname and environment"
       ],
       "sdkPackage": "@cloudgatedevs/cloudgate-app",
       "ownerAccess": "Visitors see no Cloudgate bar. Owners sign in at /backoffice, return to the public site and see owner tools. Customer sign-in alone does not grant owner tools.",
@@ -381,7 +327,9 @@
         "lightweight",
         "portfolio",
         "public",
-        "event"
+        "event",
+        "web-push",
+        "notifications"
       ],
       "configSetup": {
         "kind": "vite-env",

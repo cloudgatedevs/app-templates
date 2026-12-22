@@ -1,16 +1,8 @@
 import assert from 'node:assert/strict';
 import { createECDH, randomBytes, randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { webPushWorkerSource } from '@cloudgatedevs/cloudgate-app';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-
-const customer = new URL('../../customer-app/', import.meta.url);
-test('Web Push adapter matches the customer-app source', { skip: !existsSync(customer) }, async () => {
-  const source = url => readFile(url, 'utf8').then(text => text.replaceAll('\r\n', '\n'));
-  assert.equal(await source(new URL('./webPush.js', import.meta.url)),
-    await source(new URL('src/services/webPush.js', customer)));
-});
 
 const origin = 'http://localhost:3203';
 const key = () => createECDH('prime256v1').generateKeys().toString('base64url');
@@ -92,7 +84,7 @@ async function fixture(t, { configured = true, signedIn = true } = {}) {
   };
   const globals = {
     window, location, localStorage, fetch, isSecureContext: true, navigator: { serviceWorker },
-    Notification, PushManager: class {}, cloudgateConfig: configured ? config : {}, cloudgateFieldNotes: null,
+    Notification, PushManager: class {}, cloudgateConfig: configured ? config : {}, cloudgateApp: null,
   };
   for (const [name, value] of Object.entries(globals)) {
     const original = Object.getOwnPropertyDescriptor(globalThis, name);
@@ -103,11 +95,11 @@ async function fixture(t, { configured = true, signedIn = true } = {}) {
     });
   }
   await import('./client.js?test=' + randomUUID());
-  state.call = (operation, input = {}) => globalThis.cloudgateFieldNotes.call(operation, JSON.stringify(input)).then(JSON.parse);
+  state.call = (operation, input = {}) => globalThis.cloudgateApp.call(operation, JSON.stringify(input)).then(JSON.parse);
   return state;
 }
 
-test('unconfigured app reads locally without contacting an IdP', async t => {
+test('unconfigured dashboard works locally without contacting an IdP', async t => {
   const { call, calls } = await fixture(t, { configured: false, signedIn: false });
   assert.deepEqual(await call('session'), { configured: false, user: null });
   await assert.rejects(call('signIn'));
@@ -216,7 +208,7 @@ test('worker ignores private content and untrusted URLs on push and click', asyn
     registration: { showNotification: (title, options) => { shown = { title, ...options }; } },
     clients: { matchAll: async () => windows, openWindow: url => { opened = url; } },
   };
-  const script = await readFile(new URL('../example/web/sw.js', import.meta.url), 'utf8');
+  const script = webPushWorkerSource({ inboxPath: '/?inbox=1', icon: '/icons/Icon-192.png' });
   runInNewContext(script, { self, URL });
   const data = { title: 'Secret', body: 'Secret', url: 'https://untrusted.invalid' };
   const dispatch = (name, fields) => new Promise(resolve => handlers[name]({ ...fields, waitUntil: resolve }));

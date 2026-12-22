@@ -1,10 +1,11 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { cp, rm } from 'node:fs/promises';
+import { cp, rm, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { watch } from 'chokidar';
 import { build } from 'esbuild';
+import { webPushWorkerSource } from '@cloudgatedevs/cloudgate-app';
 import { loadEnv, preview } from 'vite';
 
 const [command, ...args] = process.argv.slice(2);
@@ -46,6 +47,7 @@ async function compile(mode) {
     bundle: true, minify: true, format: 'iife', target: 'es2022',
     banner: { js: 'globalThis.cloudgateConfig = ' + JSON.stringify(config) + ';' },
   });
+  await writeFile('example/build/web/sw.js', webPushWorkerSource({ inboxPath: '/?inbox=1', icon: '/icons/Icon-192.png' }));
   await rm('dist', { recursive: true, force: true });
   // Flutter still emits a legacy worker that unregisters itself. This app owns /sw.js.
   await cp('example/build/web', 'dist', {

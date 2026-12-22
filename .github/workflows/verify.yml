@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [business-app, customer-app, field-notes, react-template, sso-public, sso-server, website]
+        template: [business-app, customer-app, react-template, sso-public, sso-server, website]
     defaults:
       run:
         shell: bash

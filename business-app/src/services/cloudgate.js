@@ -1,7 +1,9 @@
 import { createCloudgatePlatform } from '@cloudgatedevs/cloudgate-client-react';
+import { features } from '../features';
 
 // App configuration belongs here; reusable platform behavior lives in the npm package.
 export const cloudgate = createCloudgatePlatform({
+  webPush: features.notifications,
   idpBaseUrl: import.meta.env.VITE_IDP_BASE_URL,
   apiUrl: import.meta.env.VITE_IDP_API_URL,
   tenancyName: import.meta.env.VITE_IDP_TENANCY_NAME,

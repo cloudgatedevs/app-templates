@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { createECDH } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
 async function checkWorker(origin) {
@@ -12,7 +11,9 @@ async function checkWorker(origin) {
     registration: { showNotification: (title, options) => { shown = { title, ...options }; } },
     clients: { matchAll: () => [], openWindow: url => { opened = url; } },
   };
-  runInNewContext(await readFile('public/sw.js', 'utf8'), { self, URL });
+  const response = await fetch(origin + '/sw.js');
+  assert.ok(response.ok);
+  runInNewContext(await response.text(), { self, URL });
   const payload = { title: 'Private', body: 'Private', url: 'https://untrusted.invalid/' };
   let result;
   const waitUntil = work => { result = work; };

@@ -1,31 +1,32 @@
 {
   "id": "flutter-app",
   "name": "Flutter App",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "folder": "flutter",
   "templateType": "customer-app",
-  "audience": "Readers and members",
-  "description": "Build an installable Flutter Web app from the Field Notes starter. Readers can explore illustrated notes, save favourites and receive browser alerts.",
+  "audience": "Teams, customers and members",
+  "description": "Start a Flutter Web app with a responsive dashboard, editable sample projects and a signed-in profile. Users can install it and opt in to browser alerts.",
   "useCases": [
-    "Reading collections",
-    "Learning guides",
-    "Member updates"
+    "Project trackers",
+    "Member dashboards",
+    "Task lists"
   ],
   "features": [
-    "Responsive Flutter layouts for desktop and mobile browsers",
-    "Bookmarks, light and dark themes, and reading reminders while open",
+    "Create, edit, filter and save sample projects during a session",
+    "Responsive layouts, light and dark themes and optional reminders",
     "Cloudgate sign-in, profile and notification inbox"
   ],
   "optionalFeatures": [
-    "Web Push alerts for readers who opt in",
-    "Custom notes, artwork and branding"
+    "Web Push alerts for signed-in users who opt in",
+    "Connect the sample actions to your data and workflows"
   ],
   "requirements": [
-    "Cloudgate web publishing with the Flutter SDK, or Flutter 3.50.4 and Node.js 24 for local builds",
-    "Cloudgate sign-in for the inbox and an HTTPS host configured for Web Push for browser alerts"
+    "Cloudgate hosting with the Flutter build runtime, or Flutter 3.50.4 and Node.js 24 for local builds",
+    "Cloudgate sign-in for the inbox",
+    "Web Push requires HTTPS and Cloudgate configuration for this hostname and environment"
   ],
   "sdkPackage": "@cloudgatedevs/cloudgate-app",
-  "ownerAccess": "Manage the app in Cloudgate. The in-app profile is for readers.",
+  "ownerAccess": "Edit the project in Cloudgate. The in-app profile is for users and their notification settings.",
   "framework": "Flutter",
   "devCommand": "npm ci && npm run dev",
   "devPort": 3000,
@@ -39,7 +40,7 @@
     "pwa",
     "web-push",
     "notifications",
-    "reading",
+    "dashboard",
     "starter"
   ],
   "configSetup": {

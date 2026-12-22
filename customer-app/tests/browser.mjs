@@ -66,6 +66,8 @@ try {
     await page.getByRole('button',{name:'Save experience',exact:true}).click();
     await page.getByRole('button',{name:'Saved to your collection',exact:true}).waitFor();
     await page.keyboard.press('Escape'); await page.getByRole('dialog').waitFor({state:'hidden'});
+    // The native close event restores focus after the dialog is hidden.
+    await page.waitForFunction(() => document.body.style.overflow === '');
     assert.equal(await opener.evaluate(node => node === document.activeElement),true,'Modal restores focus');
     await page.getByRole('link',{name:'Skip to content'}).focus(); await page.keyboard.press('Enter');
     assert.equal(await page.locator('#main').evaluate(node=>node===document.activeElement),true);

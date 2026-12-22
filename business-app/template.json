@@ -1,7 +1,7 @@
 {
   "id": "business-app",
   "name": "Business App",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "folder": "business-app",
   "templateType": "business-app",
   "templateGroup": "business",
@@ -22,6 +22,7 @@
     "Tailwind styling and reduced-motion support"
   ],
   "optionalFeatures": [
+    "Opt-in Web Push alerts for signed-in users",
     "Sign-in required for the main app, such as a cashier till",
     "Payments, analytics, logs and additional SDK modules",
     "Domain-specific workflows, data and business permissions",
@@ -30,7 +31,8 @@
   "requirements": [
     "Cloudgate project and app identity for connected features",
     "Existing workflow actions for requests; no domain backend is bundled",
-    "Server-enforced customer ownership and staff permissions"
+    "Server-enforced customer ownership and staff permissions",
+    "Web Push requires HTTPS and Cloudgate configuration for this hostname and environment"
   ],
   "sdkPackage": "@cloudgatedevs/cloudgate-client-react",
   "ownerAccess": "Customers sign in to /account. Staff need backoffice.access to enter /admin, plus permissions for each module. Owner building and agent tools require their own grants. Public visitors and customers receive no management bar.",
@@ -45,7 +47,9 @@
     "operator",
     "backoffice",
     "react",
-    "tailwind"
+    "tailwind",
+    "web-push",
+    "notifications"
   ],
   "configSetup": {
     "kind": "vite-env",

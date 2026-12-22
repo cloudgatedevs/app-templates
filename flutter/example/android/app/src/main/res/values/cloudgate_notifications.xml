@@ -1,4 +1,4 @@
 <resources>
-    <string name="cloudgate_reminder_title">Time to read</string>
-    <string name="cloudgate_reminder_body">Open Field notes to continue.</string>
+    <string name="cloudgate_reminder_title">Project reminder</string>
+    <string name="cloudgate_reminder_body">Open the app to review your projects.</string>
 </resources>

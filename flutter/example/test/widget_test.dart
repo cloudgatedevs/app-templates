@@ -3,36 +3,57 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_starter/main.dart';
 
 void main() {
-  testWidgets('reader and shelves share bookmarks', (tester) async {
-    await tester.pumpWidget(const FieldNotes());
-    await tester.tap(find.text('First light'));
+  testWidgets('saved projects stay in sync after edits', (tester) async {
+    await tester.pumpWidget(const StarterApp());
+    await tester.tap(find.byTooltip('Save App design'));
     await tester.pumpAndSettle();
-    final paragraph = find.textContaining('Choose a familiar corner');
-    // The illustrated cover fills the first viewport on a landscape device.
-    await tester.scrollUntilVisible(paragraph, 150);
-    expect(paragraph, findsOneWidget);
-
-    await tester.tap(find.byTooltip('Save First light'));
-    await tester.pumpAndSettle();
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Remove First light'), findsOneWidget);
-
     await tester.tap(find.text('Saved'));
     await tester.pumpAndSettle();
-    expect(find.text('Bookmarks'), findsOneWidget);
-    expect(find.text('First light'), findsOneWidget);
-    expect(find.text('The quiet hour'), findsNothing);
-    await tester.tap(find.byTooltip('Remove First light'));
+    expect(find.text('Saved projects'), findsOneWidget);
+    expect(find.text('App design'), findsOneWidget);
+    expect(find.text('Website refresh'), findsNothing);
+    await tester.tap(find.text('App design'));
     await tester.pumpAndSettle();
-    expect(find.text('Save a note for later'), findsOneWidget);
-
-    await tester.tap(find.text('Explore'));
+    await tester.enterText(find.byType(TextFormField), 'Prototype');
+    await tester.tap(find.text('Completed'));
+    await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Save First light'), findsOneWidget);
+    expect(find.text('Prototype'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove Prototype'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tap a bookmark'), findsOneWidget);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Save Prototype'), findsOneWidget);
+    expect(find.text('3 in progress  ·  3 completed'), findsOneWidget);
   });
 
-  testWidgets('theme switches and reduced motion skips hero transitions', (
+  testWidgets('new project validates the name and filters respond to changes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const StarterApp());
+    await tester.tap(find.text('New project'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), ' ');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a project name'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '  Launch plan  ');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Launch plan'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Launch plan'), findsNothing);
+    expect(find.text('Product launch'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'In progress'));
+    await tester.pumpAndSettle();
+    expect(find.text('Product launch'), findsNothing);
+    expect(find.text('Launch plan'), findsOneWidget);
+  });
+
+  testWidgets('theme switches and mobile tabs respect reduced motion', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 740);
@@ -45,17 +66,17 @@ void main() {
       tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
     );
 
-    await tester.pumpWidget(const FieldNotes());
+    await tester.pumpWidget(const StarterApp());
     await tester.tap(find.byTooltip('Use dark theme'));
     await tester.pumpAndSettle();
     expect(
-      Theme.of(tester.element(find.text('Field notes'))).brightness,
+      Theme.of(tester.element(find.text('Flutter App'))).brightness,
       Brightness.dark,
     );
     expect(find.byTooltip('Use light theme'), findsOneWidget);
-    expect(find.byType(Hero), findsNothing);
-    await tester.tap(find.text('First light'));
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Saved'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Choose a familiar corner'), findsOneWidget);
+    expect(find.text('Saved projects'), findsOneWidget);
   });
 }

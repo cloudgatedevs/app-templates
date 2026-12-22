@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:js_interop';
 
-@JS('cloudgateFieldNotes.call')
+@JS('cloudgateApp.call')
 external JSPromise<JSString> _call(JSString operation, JSString json);
 
 @JS('window.addEventListener')

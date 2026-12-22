@@ -1,17 +1,11 @@
-import { createCloudgatePlatform, createIdpClient, createNotificationsClient } from '@cloudgatedevs/cloudgate-app';
-import { createWebPush } from './webPush.js';
+import { createCloudgatePlatform, createNotificationsClient, createWebPushRegistration } from '@cloudgatedevs/cloudgate-app';
 
 const config = globalThis.cloudgateConfig || {};
 const configured = [config.idpBaseUrl, config.apiUrl, config.tenancyName].every(value =>
   typeof value === 'string' && value.trim() && !value.includes('{{'));
-const client = configured ? createCloudgatePlatform(config) : null;
-
-let worker;
-const getWorker = globalThis.isSecureContext && 'serviceWorker' in navigator
-  ? () => worker ??= navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready)
-      .catch(error => { worker = null; throw error; })
-  : null;
-getWorker?.().catch(() => {}); // An unavailable worker must not block the reader or sign-in.
+const getWorker = createWebPushRegistration();
+const client = configured ? createCloudgatePlatform({ ...config, webPush: { getWorker } }) : null;
+getWorker?.().catch(() => {}); // An unavailable worker must not block the app or sign-in.
 
 let account, signingOut = false;
 const currentId = () => String(client.auth.getUser()?.id ?? '');
@@ -22,23 +16,14 @@ function requireUser(id) {
 // Bind each request to the account that opened the inbox. The SDK can refresh
 // and retry after a 401, including while another tab signs in as someone else.
 function openAccount(id) {
-  const { auth, config, resolveAppIdentity } = client;
-  const request = createIdpClient({
-    auth, apiUrl: config.apiUrl,
-    fetchImpl(url, options) {
-      requireUser(id);
-      return fetch(url, options);
-    },
-  });
-  const push = createWebPush({ auth, config, request, resolveAppIdentity }, getWorker);
+  const { resolveAppIdentity, webPush: push } = client;
+  const request = (path, options) => client.request(path, { ...options, expectedUserId: id });
   const inbox = createNotificationsClient({ request, resolveAppIdentity });
   // Check silently on sign-in, including a previous opt-in or a pending removal.
   // The first pushStatus call can reuse this check without a second registration.
   return { id, inbox, push, firstCheck: push.check(id) };
 }
 
-const renew = () => { if (account) void account.push.check(account.id, false); };
-const clearSubscription = () => createWebPush(client, getWorker).check(null, false);
 async function initialize() {
   if (!client) return;
   await client.initialize();
@@ -48,23 +33,18 @@ async function initialize() {
     if (id === previous) return;
     previous = id;
     account = null;
-    if (!id) void clearSubscription();
     if (!signingOut) window.dispatchEvent(new Event('cloudgate-session-changed'));
   });
   client.auth.startSessionMonitor();
-  window.addEventListener('online', renew);
-  window.setInterval(renew, 24 * 60 * 60 * 1000);
 }
 
 // Consume and remove hosted sign-in parameters before Flutter starts routing.
 const ready = initialize();
 ready.catch(() => {}); // Forward initialization errors to Dart on its first session call.
-function signOut(id) {
+async function signOut(id) {
   requireUser(id);
   signingOut = true;
-  // The SDK clears local credentials synchronously. A slow revocation request
-  // must not leave the previous user's inbox visible while offline.
-  try { void client.auth.logout({ redirectToLogin: false }); }
+  try { await client.auth.logout({ redirectToLogin: false }); }
   finally { signingOut = false; }
 }
 
@@ -74,7 +54,6 @@ async function session() {
   const id = currentId();
   if (!id) {
     account = null;
-    await clearSubscription();
     return { configured, user: null };
   }
   let profile;
@@ -83,7 +62,7 @@ async function session() {
     // A 401 after the SDK's refresh attempt means this session was revoked.
     // Keep the session on transient network failures so the user can retry.
     if (error.status !== 401) throw error;
-    signOut(id);
+    await signOut(id);
     return { configured, user: null };
   }
   requireUser(id);
@@ -114,10 +93,7 @@ async function perform(operation, input) {
   let result;
   switch (operation) {
     case 'signOut':
-      // Complete unregister while the bearer is valid. Offline removal is
-      // retried locally and must never prevent the SDK clearing credentials.
-      await push.disable(id).catch(() => {});
-      signOut(id);
+      await signOut(id);
       return {};
     case 'list':
       result = await inbox.list({ skip: input.skip, take: input.take, unreadOnly: input.unreadOnly });
@@ -149,7 +125,7 @@ async function perform(operation, input) {
 }
 
 // Dart exchanges JSON only. Tokens, browser subscriptions and VAPID keys stay in JS.
-globalThis.cloudgateFieldNotes = Object.freeze({
+globalThis.cloudgateApp = Object.freeze({
   async call(operation, json = '{}') {
     return JSON.stringify(await perform(operation, JSON.parse(json)));
   },

@@ -17,7 +17,7 @@ class _Bridge {
         'configured': configured,
         'user': current == null
             ? null
-            : {'id': current, 'name': 'Reader $current'},
+            : {'id': current, 'name': 'Member $current'},
       };
     }
     if (operation == 'signIn') {
@@ -72,29 +72,30 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('public web demo reads and saves on desktop without a session', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1440, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final bridge = _Bridge()..configured = false;
-    await tester.pumpWidget(BrowserFieldNotes(call: bridge.call));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getCenter(find.text('The quiet hour')).dx,
-      greaterThan(tester.getCenter(find.text('First light')).dx),
-    );
-    await tester.tap(find.byTooltip('Save First light'));
-    await tester.pumpAndSettle();
-    await press(tester, 'Saved');
-    expect(find.text('First light'), findsOneWidget);
-    await press(tester, 'Profile');
-    expect(find.textContaining('without signing in'), findsOneWidget);
-    expect(find.text('Sign in'), findsNothing);
-    expect(bridge.requests, ['session']);
-  });
+  testWidgets(
+    'public web demo displays and saves projects on desktop without a session',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final bridge = _Bridge()..configured = false;
+      await tester.pumpWidget(BrowserStarterApp(call: bridge.call));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(find.text('Website refresh')).dx,
+        greaterThan(tester.getCenter(find.text('App design')).dx),
+      );
+      await tester.tap(find.byTooltip('Save App design'));
+      await tester.pumpAndSettle();
+      await press(tester, 'Saved');
+      expect(find.text('App design'), findsOneWidget);
+      await press(tester, 'Profile');
+      expect(find.textContaining('without signing in'), findsOneWidget);
+      expect(find.text('Sign in'), findsNothing);
+      expect(bridge.requests, ['session']);
+    },
+  );
 
   testWidgets(
     'phone account checks alerts silently and changes them on explicit taps',
@@ -104,11 +105,11 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final bridge = _Bridge();
-      await tester.pumpWidget(BrowserFieldNotes(call: bridge.call));
+      await tester.pumpWidget(BrowserStarterApp(call: bridge.call));
       await tester.pumpAndSettle();
       await press(tester, 'Profile');
       await press(tester, 'Sign in');
-      expect(find.text('Reader 1'), findsOneWidget);
+      expect(find.text('Member 1'), findsOneWidget);
       expect(bridge.requests, contains('pushStatus'));
       expect(bridge.requests, isNot(contains('enablePush')));
       expect(bridge.requests, isNot(contains('list')));
@@ -125,7 +126,7 @@ void main() {
       await tester.pumpAndSettle();
       await press(tester, 'Sign out');
       expect(find.text('Sign in'), findsOneWidget);
-      expect(find.text('Reader 1'), findsNothing);
+      expect(find.text('Member 1'), findsNothing);
     },
   );
 
@@ -135,7 +136,7 @@ void main() {
       final bridge = _Bridge()..current = '7';
       VoidCallback? changed;
       await tester.pumpWidget(
-        BrowserFieldNotes(
+        BrowserStarterApp(
           call: bridge.call,
           openInbox: true,
           watchSession: (update) {
@@ -163,7 +164,7 @@ void main() {
     final bridge = _Bridge()
       ..current = '9'
       ..failPush = true;
-    await tester.pumpWidget(BrowserFieldNotes(call: bridge.call));
+    await tester.pumpWidget(BrowserStarterApp(call: bridge.call));
     await tester.pumpAndSettle();
     await press(tester, 'Profile');
     expect(find.text('Open inbox (1 unread)'), findsOneWidget);

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, CheckCircle, List, X } from '@phosphor-icons/react';
 import { CloudgateOwnerAccess, CloudgateOwnerBar } from '@cloudgatedevs/cloudgate-app/react';
-import { cloudgate, configured } from './services/cloudgate';
+import { cloudgate, configured, inboxEnabled } from './services/cloudgate';
 import { Modal, Page, Reveal } from './components/Motion';
 import { Button, Input } from './components/ui';
 import { CloudgateAccess } from './components/CloudgateAccess';
+import { WebsiteInbox } from './components/WebsiteInbox';
 
 const projects = [
   { id: 'rivermere', name: 'Rivermere House', category: 'Brand & website', image: 'clarity-architecture', alt: 'Pale concrete and timber architecture in the afternoon sun', intro: 'A thoughtful identity for a different pace of life.', story: 'Warm materials, open spaces and a clear point of view. A considered brand and digital experience for a place that invites you to slow down.', services: ['Brand strategy', 'Visual identity', 'Web design'] },
@@ -76,7 +77,15 @@ export function App() {
         <Reveal as="section" className="contact-section site-container" id="contact"><div><p className="eyebrow">Something in mind?</p><h2>Let’s make it happen.</h2><p>A new idea, a fresh perspective, or simply a hello.</p></div><Button onClick={openContact}>Start a conversation <ArrowUpRight size={18}/></Button></Reveal>
       </Page>
     </main>
-    <footer className="site-footer site-container"><div><a className="brand" href="#home">forma</a><p>Good ideas deserve good design.</p></div><div className="footer-links"><a href="mailto:hello@example.com">hello@example.com</a><CloudgateAccess/></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Forma studio</span><span>Sample studio & projects</span><a href="#home">Back to top <ArrowUpRight size={14}/></a></div></footer>
+    <footer className="site-footer site-container">
+      <div><a className="brand" href="#home">forma</a><p>Good ideas deserve good design.</p></div>
+      <div className="footer-links">
+        <a href="mailto:hello@example.com">hello@example.com</a>
+        {inboxEnabled && <WebsiteInbox/>}
+        <CloudgateAccess/>
+      </div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Forma studio</span><span>Sample studio & projects</span><a href="#home">Back to top <ArrowUpRight size={14}/></a></div>
+    </footer>
     <CloudgateOwnerBar/>
     <Modal open={contact} onClose={() => setContact(false)} titleId="contact-title" className="contact-dialog">{close => contact && <ContactForm close={close}/>}</Modal>
     <Modal open={!!selected} onClose={() => setSelected(null)} titleId="project-title" className="project-dialog">{close => selected && <><img className="project-dialog-image" src={'/images/' + selected.image + '.webp'} alt={selected.alt}/><div className="project-body"><p className="eyebrow">{selected.category}</p><h2 id="project-title">{selected.name}</h2><p className="project-lead">{selected.intro}</p><p className="project-detail">{selected.story}</p><div className="project-services">{selected.services.map(service => <span key={service}>{service}</span>)}</div><p className="sample-note">A sample project from the Forma collection.</p><Button variant="outline" onClick={close}>Back to selected work <ArrowRight size={18}/></Button></div></>}</Modal>

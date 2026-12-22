@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "Field Notes",
-  "short_name": "Field Notes",
-  "description": "Illustrated notes, bookmarks and an optional Cloudgate inbox.",
+  "name": "Flutter App",
+  "short_name": "Flutter App",
+  "description": "A project dashboard, saved items and your Cloudgate inbox.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#faf8f1",
-  "theme_color": "#faf8f1",
+  "background_color": "#f6f8fc",
+  "theme_color": "#f6f8fc",
   "icons": [
     {
       "src": "/icons/Icon-192.png",

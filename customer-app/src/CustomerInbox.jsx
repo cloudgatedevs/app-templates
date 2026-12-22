@@ -1,44 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Bell, ArrowClockwise } from '@phosphor-icons/react';
 import { Button } from './components/ui';
-import { cloudgate, webPush } from './services/cloudgate';
+import { useCloudgateWebPush } from '@cloudgatedevs/cloudgate-app/react';
+import { cloudgate } from './services/cloudgate';
 
-function BrowserAlerts({ userId }) {
-  const [settings, setSettings] = useState(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let active = true;
-    webPush.check(userId).then(result => { if (active) setSettings(result); });
-    return () => { active = false; };
-  }, [userId]);
-
-  async function update(action) {
-    setBusy(true);
-    try {
-      if (action === 'enable') setSettings(await webPush.enable(userId, settings.key));
-      else {
-        if (action === 'disable') await webPush.disable(userId);
-        setSettings(await webPush.check(userId));
-      }
-    } catch {
-      setSettings({ ...settings, message: 'Could not update alerts. Check your browser settings and try again.' });
-    } finally { setBusy(false); }
-  }
-
+function BrowserAlerts() {
+  const { action, busy, message, update } = useCloudgateWebPush();
   return <div className="inbox-alerts">
     <h3><Bell size={18}/> Browser alerts</h3>
-    <p role="status">{settings?.message || (!settings ? 'Checking availability…' : settings.enabled
-      ? 'Alerts are on for this browser. Signing out turns them off.'
-      : 'Get a short alert on this device when a message arrives. Message details stay in your inbox.')}</p>
-    {settings?.enabled
-      ? <Button disabled={busy} variant="outline" onClick={() => update('disable')}>Turn off alerts</Button>
-      : settings?.key && <Button disabled={busy} onClick={() => update('enable')}>Turn on alerts</Button>}
-    {settings?.retry && <Button disabled={busy} variant="ghost" onClick={() => update('retry')}>Try again</Button>}
+    <p role="status">{message}</p>
+    {action && <Button disabled={busy} variant={action === 'enable' ? undefined : action === 'retry' ? 'ghost' : 'outline'} onClick={update}>
+      {action === 'disable' ? 'Turn off alerts' : action === 'enable' ? 'Turn on alerts' : 'Try again'}
+    </Button>}
   </div>;
 }
 
 const pageSize = 5;
-export function CustomerInbox({ userId }) {
+export function CustomerInbox() {
   const [page, setPage] = useState(0);
   const [inbox, setInbox] = useState(null);
   const [error, setError] = useState('');
@@ -98,6 +76,6 @@ export function CustomerInbox({ userId }) {
       <Button disabled={!page} variant="ghost" onClick={() => changePage(page - 1)}>Newer</Button>
       <Button disabled={(page + 1) * pageSize >= inbox.totalCount} variant="ghost" onClick={() => changePage(page + 1)}>Older</Button>
     </div>}
-    <BrowserAlerts userId={userId} />
+    <BrowserAlerts />
   </section>;
 }

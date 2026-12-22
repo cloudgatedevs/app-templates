@@ -1,6 +1,6 @@
 # Website
 
-An expressive public website with a private owner entrance and optional forms. Uses `@cloudgatedevs/cloudgate-app`; there is no business shell or widget dependency.
+A public website with optional forms, a signed-in member inbox and a separate owner entrance. Uses `@cloudgatedevs/cloudgate-app`.
 
 ## Run and connect
 
@@ -16,7 +16,19 @@ Visitors see the public app with no Cloudgate toolbar. Owners navigate to `/back
 
 App pages and design live in `src/App.jsx` and `src/styles.css`. Tailwind CSS 3 supplies the utility classes and component styles; customize theme tokens in `tailwind.config.js`. This template owns its visual design and does not inherit the business SDK theme. Cloudgate integration lives in `src/services/cloudgate.js`. Keep the owner entry route and `CloudgateOwnerBar` when changing navigation. Templates are starting points: they do not provision commerce, courses or other business workflows.
 
-The template installs the published `@cloudgatedevs/cloudgate-app@^0.2.0` from npm. Browser checks can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`.
+Browser checks can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`.
+
+## Member inbox and optional Web Push
+
+Once connected, the footer’s **Inbox** button opens a sign-in dialog. Visitors can browse without signing in. Set `VITE_WEBSITE_INBOX=false` before building to omit the member inbox and new push registrations. To stop delivery to existing subscribers, also disable the hostname on the server. Owner sign-in remains available at `/backoffice`.
+
+To test alerts, deploy the site to HTTPS, allow its origin for hosted login and API access, and configure Cloudgate Web Push for the exact hostname, tenant and environment. Keep VAPID private keys on the API server. Use a supported browser and open the deployed site directly.
+
+1. Open **Inbox** and sign in with a test account. Check that the signed-in inbox loads without a browser permission prompt.
+2. Select **Turn on alerts** and allow notifications. Send one inbox message to the same account from a trusted Cloudgate workflow.
+3. Open the generic alert to return to `/?inbox=1` and read the message after authentication. Select **Turn off alerts** or sign out to remove this browser’s subscription.
+
+The shared SDK manages subscription consent, renewal and cleanup. Its Vite plugin generates `/sw.js` for the site root. The worker shows a generic alert and keeps private text in the signed-in inbox. Reading messages still works when push is unavailable.
 
 ## Design and motion
 
@@ -36,4 +48,4 @@ The Website includes a responsive header, selected work, project dialogs, servic
 
 ## Cloudgate owner entry
 
-The footer Cloudgate logo links to `/backoffice`. Sign in with an owner account to return to the public app with the complete SDK bottom bar. Clicking it while already signed in as an owner returns directly to the app with the bar. Regular customers do not receive owner tools. This uses the released SDK and needs no package update.
+The footer Cloudgate logo links to `/backoffice`. Sign in with an owner account to return to the public app with the complete SDK bottom bar. Clicking it while already signed in as an owner returns directly to the app with the bar. Regular customers do not receive owner tools.

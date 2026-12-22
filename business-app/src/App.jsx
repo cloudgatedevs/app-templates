@@ -25,7 +25,12 @@ function PublicShell({ children }) {
   const admin = signed && canAccessBackoffice(currentUser.user);
   return <div className="business-app">
     <a className="ba-skip" href="#main">Skip to content</a>
-    <header className="ba-header ba-container"><Brand/><nav aria-label="Main navigation"><NavLink to="/" end>Overview</NavLink><NavLink to="/account">My requests</NavLink>{signed ? <button onClick={() => logout(true)}>Sign out</button> : <button onClick={() => client.login(new URL('/account', location.origin).href)}>Sign in</button>}</nav></header>
+    <header className="ba-header ba-container"><Brand/><nav aria-label="Main navigation">
+      <NavLink to="/" end>Overview</NavLink>
+      <NavLink to="/account" end>My requests</NavLink>
+      {signed && features.notifications && client.webPush && <NavLink to="/account/notifications">Inbox</NavLink>}
+      {signed ? <button onClick={() => logout(true)}>Sign out</button> : <button onClick={() => client.login(new URL('/account', location.origin).href)}>Sign in</button>}
+    </nav></header>
     <main id="main" tabIndex={-1} key={pathname} className="ba-page">{children}</main>
     <footer className="ba-footer ba-container"><span>Thoughtful service. A clearer way forward.</span><div>{signed && <Link to="/account/profile">My profile</Link>}{admin && <Link to="/admin">Manage business</Link>}<Link to="/admin" aria-label="Cloudgate management sign-in"><img src="/favicon.png" alt=""/>Cloudgate</Link></div></footer>
   </div>;

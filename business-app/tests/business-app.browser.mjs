@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createECDH } from 'node:crypto';
 import { chromium } from 'playwright';
 import { startDemo } from '../scripts/demo.mjs';
 const {server,origin,calls}=await startDemo(3183);
@@ -30,6 +31,7 @@ try {
   await shown(guest.getByRole('heading',{name:'A little clarity. A lot of possibility.'}));
   assert.equal(await guest.getByText('Build with AI',{exact:true}).count(),0);
   assert.equal(calls.some(call=>call.route.endsWith('/profile')),false,'Visitor does not request a profile');
+  assert.equal(await guest.getByRole('link', { name: 'Inbox' }).count(), 0);
   const capturePreviews = process.env.CLOUDGATE_CAPTURE_PREVIEWS === 'true';
   if (capturePreviews) await guest.screenshot({path:'preview-desktop.png',fullPage:true,animations:'disabled'});
   await guest.setViewportSize({width:390,height:844});
@@ -182,6 +184,47 @@ try {
     newAccountList.release();
     await customer.context().unroute(requestRoute);
   }
+
+  // Exercise the real worker and SDK. Keep permission and subscription data local to the test.
+  const alerts = await open('/account?demoRole=customer', { width: 390, height: 844 });
+  const publicKey = createECDH('prime256v1').generateKeys().toString('base64url');
+  const subscription = { endpoint: 'https://fcm.googleapis.com/wp/fixture', keys: { p256dh: publicKey, auth: 'test' } };
+  const pushCalls = [];
+  await alerts.route('**/api/idp/demo/notifications/push/*', route => {
+    const request = route.request(), action = new URL(request.url()).pathname.split('/').pop();
+    const body = request.postDataJSON();
+    assert.match(request.headers().authorization, /^Bearer /);
+    assert.deepEqual(body, { platform: 'web', appId: '127.0.0.1', environment: 'sbx',
+      ...(action === 'status' ? {} : { subscription }) });
+    pushCalls.push(action);
+    return route.fulfill({ json: action === 'status' ? { configured: true, publicKey } : { registered: action === 'register' } });
+  });
+  await alerts.addInitScript(data => {
+    let permission = 'default', current = null;
+    Object.defineProperty(Notification, 'permission', { get: () => permission });
+    Notification.requestPermission = async () => permission = 'granted';
+    PushManager.prototype.getSubscription = async () => current;
+    PushManager.prototype.subscribe = async ({ applicationServerKey }) => current = {
+      options: { applicationServerKey: applicationServerKey.buffer },
+      toJSON: () => data, unsubscribe: async () => { current = null; return true; },
+    };
+  }, subscription);
+  await alerts.reload();
+  await alerts.getByRole('link', { name: 'Inbox', exact: true }).click();
+  const enable = alerts.getByRole('button', { name: 'Turn on alerts' });
+  await shown(enable);
+  assert.equal(await alerts.evaluate(() => Notification.permission), 'default');
+  assert.equal(await alerts.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.deepEqual(pushCalls, ['status']);
+  await enable.click();
+  await alerts.getByRole('button', { name: 'Turn off alerts' }).click();
+  await enable.click();
+  await shown(alerts.getByRole('button', { name: 'Turn off alerts' }));
+  await alerts.getByRole('button', { name: /My account/ }).click();
+  await alerts.getByRole('menuitem', { name: 'Log out' }).click();
+  await shown(alerts.getByRole('button', { name: 'Sign in' }));
+  assert.deepEqual(pushCalls, ['status', 'register', 'unregister', 'status', 'register', 'unregister']);
+  console.log('PASS customer inbox, optional browser alerts, opt-out and sign-out cleanup');
 
   assert.deepEqual(errors,[],'No uncaught browser errors');
   console.log('PASS: visitor/customer/staff boundaries, backend-confirmed creation, failed submission recovery, request ordering, retry and account switches, search/filtering, dialog focus, reduced motion and mobile layout.');

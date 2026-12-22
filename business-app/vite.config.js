@@ -1,3 +1,4 @@
+import { webPushWorkerPlugin } from '@cloudgatedevs/cloudgate-client-react';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
@@ -6,7 +7,7 @@ import { fileURLToPath, URL } from 'node:url';
 // `npm run build:dev` (--mode development) -> unminified bundle with
 // sourcemaps, for debugging what actually ships.
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [react(), webPushWorkerPlugin({ inboxPath: '/account/notifications' })],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

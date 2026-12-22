@@ -1,7 +1,7 @@
 {
   "id": "website",
   "name": "Website",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "folder": "website",
   "templateType": "website",
   "audience": "Public visitors discovering a business, person or event",
@@ -19,13 +19,15 @@
     "Separate owner sign-in"
   ],
   "optionalFeatures": [
+    "Member inbox and opt-in Web Push alerts",
     "Agents and AI building for authorized owners",
     "Domain workflows and data",
     "Additional pages and styling"
   ],
   "requirements": [
     "Cloudgate project for connected features",
-    "Backend workflows for forms or transactions"
+    "Backend workflows for forms or transactions",
+    "Web Push requires HTTPS and Cloudgate configuration for this hostname and environment"
   ],
   "sdkPackage": "@cloudgatedevs/cloudgate-app",
   "ownerAccess": "Visitors see no Cloudgate bar. Owners sign in at /backoffice, return to the public site and see owner tools. Customer sign-in alone does not grant owner tools.",
@@ -39,7 +41,9 @@
     "lightweight",
     "portfolio",
     "public",
-    "event"
+    "event",
+    "web-push",
+    "notifications"
   ],
   "configSetup": {
     "kind": "vite-env",

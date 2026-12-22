@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
+import { checkWebsiteInbox } from './inbox.mjs';
 
 const manifest = JSON.parse(await readFile('template.json', 'utf8'));
 const mobile = manifest.templateType === 'customer-app';
@@ -24,6 +25,7 @@ try {
   for (const [size,width,height] of [['desktop',1440,1000],['tablet',768,1000],['mobile',390,844],['small',320,740]]) {
     await page.setViewportSize({ width,height }); await page.goto(origin);
     await page.locator('h1').waitFor();
+    assert.equal(await page.getByRole('button',{name:'Inbox',exact:true}).count(),0,'The unconfigured website stays public');
     const layout = await page.locator(mobile ? '.home-grid' : '.work-grid').evaluate(node => ({ display:getComputedStyle(node).display, columns:getComputedStyle(node).gridTemplateColumns.split(' ').length }));
     assert.equal(layout.display,'grid');
     assert.equal(layout.columns,width <= 640 ? 1 : 2);
@@ -102,11 +104,13 @@ try {
   await new Promise(resolve=>server.httpServer.close(resolve)); server=null;
 
   const env = { MODE:'production',PROD:true,DEV:false,BASE_URL:'/',VITE_IDP_BASE_URL:'https://hub.example.invalid',VITE_IDP_API_URL:'https://api.example.invalid',VITE_IDP_TENANCY_NAME:'qa',VITE_CLOUDGATE_WEB_APP_ID:webAppId,VITE_CLOUDGATE_API_ENV:'sbx',VITE_CLOUDGATE_API_URL:'https://api.example.invalid' };
+  env.VITE_WEBSITE_INBOX = 'true';
   const configuredKeys = Object.keys(env).filter(key => key.startsWith('VITE_'));
   for (const key of configuredKeys) process.env[key] = env[key];
   await build({ logLevel:'warn', envDir:testRoot, build:testBuild });
   for (const key of configuredKeys) delete process.env[key];
   server = await preview({ envDir:testRoot, build:testBuild, preview:{host:'127.0.0.1',port,strictPort:true} });
+  await checkWebsiteInbox(browser, origin, token);
   const context = await browser.newContext({ serviceWorkers:'block', viewport:{width:390,height:844} });
   let owner = false, linked = false, toolReads = 0, builderOpens = 0;
   const messages = [{id:'1',senderPersonId:0,content:'How can I help?'}];
@@ -170,7 +174,7 @@ try {
   await userPage.getByRole('button',{name:'My account: Alex',exact:true}).click();
   await userPage.getByRole('menuitem',{name:'Sign out',exact:true}).click(); await ownerBar.waitFor({state:'hidden'});
   assert.deepEqual(errors,[]); await context.close();
-  console.log(`PASS ${manifest.name}: responsive previews, public/customer/owner access, login return, account linking, agents and builder${mobile?', PWA offline fallback':''}`);
+  console.log(`PASS ${manifest.name} responsive previews, public/customer/owner access, login return, inbox, Web Push opt-in and cleanup, account linking, agents and builder`);
 } finally {
   await browser.close(); if(server) await new Promise(resolve=>server.httpServer.close(resolve));
 }

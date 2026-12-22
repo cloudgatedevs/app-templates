@@ -14,7 +14,9 @@
     "dashboard",
     "staff",
     "admin",
-    "react"
+    "react",
+    "web-push",
+    "notifications"
   ],
   "configSetup": {
     "kind": "vite-env",
@@ -23,7 +25,7 @@
     ],
     "example": ".env.example"
   },
-  "version": "1.2.0",
+  "version": "1.3.0",
   "adminPath": "/",
   "features": [
     "Staff sign-in and permission-aware navigation",
@@ -55,6 +57,7 @@
   ],
   "sdkPackage": "@cloudgatedevs/cloudgate-client-react",
   "optionalFeatures": [
+    "Opt-in Web Push alerts for signed-in users",
     "Analytics and workflow logs",
     "Payments and wallet",
     "SMTP and email templates",
@@ -62,7 +65,8 @@
   ],
   "requirements": [
     "Cloudgate project for connected features",
-    "Domain workflows and data for your product"
+    "Domain workflows and data for your product",
+    "Web Push requires HTTPS and Cloudgate configuration for this hostname and environment"
   ],
   "ownerAccess": "Staff sign in to the workspace. Developer tools require an explicit grant.",
   "previews": {

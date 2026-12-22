@@ -2,8 +2,8 @@ part of 'main.dart';
 
 /// The browser SDK retains the tokens. Dart receives a display profile and
 /// scopes every authenticated request to the account that created the view.
-class BrowserFieldNotes extends StatefulWidget {
-  const BrowserFieldNotes({
+class BrowserStarterApp extends StatefulWidget {
+  const BrowserStarterApp({
     super.key,
     required this.call,
     this.watchSession,
@@ -15,10 +15,10 @@ class BrowserFieldNotes extends StatefulWidget {
   final bool openInbox;
 
   @override
-  State<BrowserFieldNotes> createState() => _BrowserFieldNotesState();
+  State<BrowserStarterApp> createState() => _BrowserStarterAppState();
 }
 
-class _BrowserFieldNotesState extends State<BrowserFieldNotes> {
+class _BrowserStarterAppState extends State<BrowserStarterApp> {
   late final AppLifecycleListener lifecycle;
   VoidCallback? stopWatching;
   CloudgateNotificationInbox? inbox;
@@ -123,10 +123,10 @@ class _BrowserFieldNotesState extends State<BrowserFieldNotes> {
   @override
   Widget build(BuildContext context) {
     final id = userId;
-    return FieldNotes(
+    return StarterApp(
       // Replacing the app also removes any inbox route for the old user.
       key: ValueKey(id),
-      account: id ?? 'field-notes-local',
+      account: id ?? 'starter-local',
       notifications: inbox,
       showProfile: showProfile,
       profile: _BrowserProfile(
@@ -228,7 +228,10 @@ class _BrowserProfileState extends State<_BrowserProfile> {
             if (widget.checking)
               const LinearProgressIndicator()
             else if (inbox != null) ...[
-              Text(name.isEmpty ? 'Your account' : name, style: editorial(26)),
+              Text(
+                name.isEmpty ? 'Your account' : name,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               if (email.isNotEmpty) Text(email),
               const SizedBox(height: 20),
               ListenableBuilder(
@@ -244,7 +247,10 @@ class _BrowserProfileState extends State<_BrowserProfile> {
                 ),
               ),
               const Divider(height: 42),
-              Text('Browser alerts', style: editorial(24)),
+              Text(
+                'Browser alerts',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
               Text(
                 alerts?['message'] as String? ??
@@ -273,7 +279,10 @@ class _BrowserProfileState extends State<_BrowserProfile> {
                 child: const Text('Sign out'),
               ),
             ] else if (widget.configured) ...[
-              Text('Your inbox', style: editorial(26)),
+              Text(
+                'Your inbox',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 10),
               const Text(
                 'Sign in to read your Cloudgate notifications and manage alerts on this browser.',
@@ -284,10 +293,10 @@ class _BrowserProfileState extends State<_BrowserProfile> {
                 child: const Text('Sign in'),
               ),
             ] else if (widget.error == null) ...[
-              Text('Field notes', style: editorial(26)),
+              Text(appTitle, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 10),
               const Text(
-                'Read and save notes without signing in. Connect this app to Cloudgate to enable the inbox and browser alerts.',
+                'Try the project dashboard without signing in. Connect this app to Cloudgate to enable the inbox and browser alerts.',
               ),
             ],
             if (widget.error != null) ...[

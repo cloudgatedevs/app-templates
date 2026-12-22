@@ -10,7 +10,7 @@
   .ba-brand img { @apply h-10 w-10 object-contain; }
   .ba-brand small { @apply mt-0.5 block text-xs font-normal tracking-normal text-slate-500; }
   .ba-mark { @apply grid h-11 w-11 place-items-center rounded-xl bg-emerald-950 text-white; }
-  .ba-header nav { @apply flex items-center gap-7 text-sm font-medium text-slate-500; }
+  .ba-header nav { @apply flex flex-wrap items-center gap-7 text-sm font-medium text-slate-500; }
   .ba-header nav .active { @apply text-emerald-900; }
   .ba-button { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-transparent bg-emerald-950 px-5 py-3 text-sm font-semibold text-white transition duration-200 hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50; }
   .ba-button:focus-visible, .business-app a:focus-visible, .business-app button:focus-visible { @apply outline outline-2 outline-offset-4 outline-emerald-700; }

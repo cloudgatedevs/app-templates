@@ -206,12 +206,27 @@ returns from their inbox. Verified users see no reminder, and disabling the poli
 Rebuild/restart the backend for the new setting and self-service resend endpoint; no migration is
 required. The setting defaults to off and applies to all apps and environments in the tenant.
 
+## Inbox and optional Web Push
+
+Keep `notifications` in `VITE_WORKSPACE_MODULES`. In the workspace, use the bell
+and **View all notifications** to open `/backoffice/notifications`. If you enable
+the public website, signed-in members can open **Inbox** in their account menu.
+The shared SDK generates `/sw.js` and opens `/account/notifications` on an alert.
+Private workspaces redirect this URL through the normal back office permissions.
+
+Configure Web Push on the Cloudgate API for the tenant, environment and exact
+hostname. Store the VAPID private key only on the server. Open the HTTPS app
+directly in a supported browser, then choose **Turn on alerts** in Notifications.
+On iPhone or iPad, launch the app from the Home Screen. Test with a single sandbox
+message. Only a generic alert appears outside the app. **Turn off alerts** or sign
+out to unsubscribe. Users can still check the inbox if they decline permission.
+
 ## Create app notifications
 
-Open **Administration → Messaging → App notifications** (`/app-notifications`) to create
+Enable the optional `messaging` module and open **Administration → Messaging → App notifications** (`/backoffice/app-notifications`) to create
 notifications, view sent history and inspect read receipts. Choose Sandbox or Production, select one
 app user or all current users, enter a plain-text message, and review it before sending. Four alert styles
-and optional action links are supported. The personal inbox links to this management page.
+and optional action links are supported. Sending requires separate back office permissions.
 
 The recipient dropdown loads only on input focus, searches remotely after a short typing pause,
 and pages through 10 users at a time. Closing it cancels pending searches. Keyboard selection,

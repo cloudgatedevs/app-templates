@@ -1,4 +1,4 @@
-// Native builds use the original FieldNotes entry without a browser session.
+// Native builds use the original StarterApp entry without a browser session.
 Future<Map<String, dynamic>> call(
   String operation,
   Map<String, dynamic> fields,

@@ -4,18 +4,18 @@ The **Cloudgate inbox** shows updates for the signed-in app user. **Device remin
 
 ## Flutter Web
 
-The [web template](README.md#preview-and-publish) already connects the inbox and browser alerts. The browser SDK handles hosted sign-in, token refresh and the tenant and environment for every request. The Flutter profile uses the shared inbox controller. Reading reminders run while the page is open. Web Push can arrive with the tab closed when the browser and device allow background delivery.
+The [web template](README.md#preview-and-publish) already connects the inbox and browser alerts. The browser SDK handles hosted sign-in, token refresh and the tenant and environment for every request. The Flutter profile uses the shared inbox controller. Project reminders run while the page is open. Web Push can arrive with the tab closed when the browser and device allow background delivery.
 
 1. Publish to HTTPS and allow the origin in the tenant’s sign-in and API settings. Use `localhost` for local sandbox checks. Open the app directly in a supported browser. On iPhone or iPad, install it on the Home Screen and launch it there.
 2. Configure the API’s `IdpPush:Tenants:<tenantId>:sbx:web:<hostname>` entry with `KeyPath` pointing to a server-only VAPID P-256 private PEM and a `Subject` contact URL or mailto address. Use the exact hostname without scheme, port or path. Give every custom hostname and production slot its own entry. Restart the API after configuration changes. Only the public key is returned to the browser.
 3. Open **Profile**, sign in and select **Turn on alerts**. The app asks permission only on an explicit tap. The root worker handles generic alerts and opens `/?inbox=1` to load the authenticated inbox. It never caches private responses or includes message text on the lock screen.
 4. Close the tab and send one test message from a trusted Cloudgate workflow to that sandbox account. Open the alert and mark the message read. Select **Turn off alerts** and confirm a second message appears only in the inbox. Sign-out also removes the browser subscription.
 
-If the option is unavailable, check browser support, notification permissions, the deployed hostname, environment and API configuration. The reader and signed-in inbox can run independently of push.
+If the option is unavailable, check browser support, notification permissions, the deployed hostname, environment and API configuration. The dashboard and signed-in inbox can run independently of push.
 
 ## Connect the inbox
 
-Create one controller after sign-in. The [Field notes example](example/lib/main.dart) shows where to mount the bell. For a direct Cloudgate connection, supply a `NotificationPost` callback that sends JSON to the tenant’s `/api/idp/{tenancyName}/` base with the current app-user bearer token. Return the decoded result map and throw on failure.
+Create one controller after sign-in. The [starter example](example/lib/main.dart) shows where to mount the bell. For a direct Cloudgate connection, supply a `NotificationPost` callback that sends JSON to the tenant’s `/api/idp/{tenancyName}/` base with the current app-user bearer token. Return the decoded result map and throw on failure.
 
 ```dart
 final inbox = CloudgateNotificationInbox.idp(post: postToIdp)..start();
@@ -46,7 +46,7 @@ final bell = CloudgateNotificationBell(
 );
 ```
 
-For direct IdP integration use `CloudgatePush.idp` with the same environment as the inbox. For a broker, supply `pushAppIds` to `createNotificationAdapter`, for example `{ android: ['com.example.reader'], ios: ['com.example.reader'] }`. This list defaults to empty. Forward status, registration and unregistration through the same authenticated routes described below. The server fixes the tenant and environment and the user's session determines the recipient.
+For direct IdP integration use `CloudgatePush.idp` with the same environment as the inbox. For a broker, supply `pushAppIds` to `createNotificationAdapter`, for example `{ android: ['com.example.starter'], ios: ['com.example.starter'] }`. This list defaults to empty. Forward status, registration and unregistration through the same authenticated routes described below. The server fixes the tenant and environment and the user's session determines the recipient.
 
 `start()` checks status silently and renews a previously opted-in registration on resume or token change. The switch explains what will be shared before asking the OS for permission. On explicit sign-out, call `await push.disable()` while the session is valid, then dispose the push controller, inbox and reminders. A failed removal can be retried while signed in. Offline removal may leave a server record until provider invalidation or expiry. On automatic session expiry, dispose the controllers to keep the user's existing device consent. Use one active account at a time and include the tenant and environment in the account key.
 
@@ -69,19 +69,19 @@ Set these values via the Cloudgate server's secret configuration. The example us
       "42": {
         "sbx": {
           "web": {
-            "reader.example.org": {
+            "app.example.org": {
               "Subject": "mailto:push@example.org",
               "KeyPath": "/run/secrets/web-push.pem"
             }
           },
           "android": {
-            "com.example.reader": {
+            "com.example.starter": {
               "ProjectId": "example-project",
               "ServiceAccountPath": "/run/secrets/fcm.json"
             }
           },
           "ios": {
-            "com.example.reader": {
+            "com.example.starter": {
               "TeamId": "ABCDEFGHIJ",
               "KeyId": "1234567890",
               "KeyPath": "/run/secrets/AuthKey.p8"

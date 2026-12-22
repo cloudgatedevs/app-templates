@@ -14,13 +14,13 @@ Visitors see the public app with no Cloudgate toolbar. Owners navigate to `/back
 
 ## Customer inbox and optional Web Push
 
-Sign in and open **Profile → Your inbox** (`/#account`) to read messages and mark them as read. The inbox uses the Cloudgate IdP notification API. It refreshes on live WebSocket changes, focus and manual refresh. Inbox access works independently of browser alerts. The service worker caches public assets and an offline fallback, excluding authenticated requests.
+Sign in and open **Profile → Your inbox** (`/#account`) to read messages and mark them as read. The inbox uses the Cloudgate IdP notification API. It refreshes on live WebSocket changes, focus and manual refresh. Inbox access works independently of browser alerts. The SDK worker plugin combines its push handlers with `src/offline-worker.js`. The service worker caches public assets and an offline fallback, excluding authenticated requests.
 
 To enable background alerts, configure Cloudgate Web Push on the backend for the tenant, environment and exact published hostname. Keep the VAPID private key on the server. Publish the built app at the root of its HTTPS origin, including `/sw.js`, the manifest and icons. For sandbox testing use a built preview at `http://localhost` with a local port and the matching sandbox host configured. The Vite development server does not install a service worker.
 
 On a supported browser, choose **Turn on alerts** in Profile and allow notifications. On iPhone or iPad, first add the app to the Home Screen and open it there. The worker displays a generic alert and opens the inbox. It does not show message details on the lock screen or follow links from push payloads.
 
-`src/services/webPush.js` uses the authenticated client’s `notifications/push/status`, `register` and `unregister` routes. It remembers consent for one account, app and environment per browser origin. Opening the app renews an existing opt-in and replaces the subscription if the server key changed. **Turn off alerts** or **Sign out** removes the subscription locally even when the server cannot be reached. Signing in again requires a new opt-in.
+The shared App SDK exposes `cloudgate.webPush` and uses the authenticated client’s `notifications/push/status`, `register` and `unregister` routes. It remembers consent for one account, app and environment per browser origin. Opening the app renews an existing opt-in and replaces the subscription if the server key changed. **Turn off alerts** or **Sign out** removes the subscription locally even when the server cannot be reached. Signing in again requires a new opt-in.
 
 The browser tests simulate permissions and subscriptions with ephemeral keys. They do not send push messages. For an end-to-end check in a configured sandbox, opt in on a test device, close the app, send a notification to that test account, open the alert and check the inbox. Turn off alerts and verify subsequent messages appear only in the inbox.
 

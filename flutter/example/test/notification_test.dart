@@ -10,7 +10,7 @@ import 'package:mobile_starter/main.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('Field notes reading reminders', () {
+  group('Flutter App project reminders', () {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final calls = <MethodCall>[];
@@ -51,9 +51,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const FieldNotes(account: 'reader:42'));
+      await tester.pumpWidget(const StarterApp(account: 'member:42'));
       expect(calls, isEmpty);
-      await tester.tap(find.byTooltip('Reading reminder'));
+      await tester.tap(find.byTooltip('Project reminder'));
       await tester.pumpAndSettle();
       expect(find.text('Device reminders'), findsOneWidget);
       expect(calls.map((call) => call.method), ['status']);
@@ -95,10 +95,10 @@ void main() {
         ),
       );
       expect(first.arguments, {
-        'account': 'reader:42',
+        'account': 'member:42',
         'id': 1,
-        'title': 'Time to read',
-        'body': 'Open Field notes to continue.',
+        'title': 'Project reminder',
+        'body': 'Open the app to review your projects.',
         'at': at,
       });
 
@@ -106,7 +106,7 @@ void main() {
       await press(tester, 'Tomorrow at 09:00');
       final scheduled = calls.where((c) => c.method == 'remind').toList();
       expect(scheduled, hasLength(2));
-      expect(scheduled.last.arguments['account'], 'reader:42');
+      expect(scheduled.last.arguments['account'], 'member:42');
       expect(scheduled.last.arguments['id'], 1);
       expect(
         scheduled.last.arguments['at'],
@@ -115,10 +115,10 @@ void main() {
 
       calls.clear();
       await press(tester, 'Cancel reminder');
-      expect(find.text('Reading reminder cancelled.'), findsOneWidget);
+      expect(find.text('Project reminder cancelled.'), findsOneWidget);
       expect(find.textContaining('Reminder set for'), findsNothing);
       expect(calls.first.method, 'cancelReminder');
-      expect(calls.first.arguments, {'account': 'reader:42', 'id': 1});
+      expect(calls.first.arguments, {'account': 'member:42', 'id': 1});
       expect(calls.where((c) => c.method == 'requestNotifications'), isEmpty);
     });
 
@@ -158,7 +158,7 @@ void main() {
           find.textContaining('Check notification access.'),
           findsOneWidget,
         );
-        expect(find.text('Reading reminder cancelled.'), findsNothing);
+        expect(find.text('Project reminder cancelled.'), findsNothing);
       },
     );
 

@@ -22,18 +22,20 @@ async function open(page, url) {
   assert.equal(await page.evaluate(() => navigator.serviceWorker.controller.scriptURL), origin + '/sw.js');
 }
 
-async function reader(size, width, height) {
+async function dashboard(size, width, height) {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme: 'light' });
   await open(page, origin);
-  await button(page, 'Save First light').waitFor();
+  await button(page, 'Save App design').waitFor();
   await button(page, 'Profile').waitFor();
   if (capture) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     await page.screenshot({ path: 'preview-' + size + '.png' });
   }
-  await button(page, 'Save First light').click();
+  await button(page, 'Save App design').click();
   await button(page, 'Saved').click();
+  await button(page, 'Remove App design').click();
+  await button(page, 'Remove App design').waitFor({ state: 'hidden' });
   await button(page, 'Profile').click();
   await page.close();
 }
@@ -69,10 +71,10 @@ async function account() {
     requests.push({ path, body });
     if (path === 'notifications/read') read = body.id === id;
     const responses = {
-      profile: { id: 1, name: 'Reader', email: 'reader@example.invalid' },
+      profile: { id: 1, name: 'Member', email: 'member@example.invalid' },
       'notifications/unread-count': { unreadCount: read ? 0 : 1 },
       'notifications/list': { totalCount: 1, items: [
-        { id, title: 'Welcome', body: 'Explore the collection', creationTime: new Date().toISOString(), isRead: read },
+        { id, title: 'Welcome', body: 'Explore your workspace', creationTime: new Date().toISOString(), isRead: read },
       ] },
       'notifications/read': { read },
       'notifications/push/status': { configured: true, publicKey },
@@ -103,8 +105,8 @@ async function account() {
 }
 
 try {
-  await reader('desktop', 1360, 840);
-  await reader('mobile', 390, 844);
+  await dashboard('desktop', 1360, 840);
+  await dashboard('mobile', 390, 844);
   await account();
   assert.deepEqual(errors, []);
   console.log('Flutter Web passed desktop, mobile, sign-in callback, inbox, Web Push opt-in/out and logout checks.');
