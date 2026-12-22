@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookmarkSimple, Clock, House, MagnifyingGlass, MapPin, SignIn, User, UserCircle, X } from '@phosphor-icons/react';
 import { CloudgateOwnerAccess, CloudgateOwnerBar, useCloudgateApp } from '@cloudgatedevs/cloudgate-app/react';
-import { configured } from './services/cloudgate';
+import { configured, webPush } from './services/cloudgate';
+import { CustomerInbox } from './CustomerInbox';
 import { InstallApp } from './InstallApp';
 import { Modal, Page, Reveal } from './components/Motion';
 import { Button, Input } from './components/ui';
@@ -42,6 +43,20 @@ export function App() {
   const [tab,setTab] = useState(readTab), [filter,setFilter] = useState('All'), [query,setQuery] = useState(''), [selected,setSelected] = useState(null), [accountError,setAccountError] = useState('');
   const { saved,toggle,persistent } = useSaved();
   const app = useCloudgateApp();
+  const userId = app.profile?.id;
+  useEffect(() => {
+    if (configured && !app.loading) return app.client.auth.startSessionMonitor();
+  }, [app.client, app.loading]);
+  useEffect(() => {
+    // Restore only an existing opt-in, even if the customer never visits Profile.
+    if (!configured || app.loading || app.error) return;
+    // Profile already checks both the subscription and its display state.
+    if (readTab() !== 'account' || !userId) void webPush.check(userId, false);
+    const renew = () => void webPush.check(userId, false);
+    window.addEventListener('online', renew);
+    const interval = setInterval(renew, 24 * 60 * 60 * 1000);
+    return () => { window.removeEventListener('online', renew); clearInterval(interval); };
+  }, [app.loading, app.error, userId]);
   useEffect(() => {
     const update = () => {
       setTab(readTab());
@@ -73,6 +88,7 @@ export function App() {
         {tab === 'account' && <section className="account-page"><div className="welcome"><h1>Your space.</h1><p>A little more personal. A little more you.</p></div>{app.loading ? <p role="status">Checking your session…</p> : <div className="account-card"><UserCircle size={48} weight="light"/>{app.profile ? <><h2>{app.profile.name} {app.profile.surname}</h2><p>{app.profile.email}</p><Button variant="outline" onClick={() => app.signOut().catch(error => setAccountError(error.message))}>Sign out</Button></> : <><h2>Make yourself at home.</h2><p>Sign in to your account and pick up where you left off.</p>{configured ? <Button onClick={() => Promise.resolve(app.signIn()).catch(error => setAccountError(error.message))}>Sign in <SignIn size={19}/></Button> : <p className="connection-note">Sign-in will be available when this app is connected to Cloudgate.</p>}</>}</div>}{(accountError || app.error) && <p className="account-error" role="alert">{accountError || app.error.message}</p>}</section>}
         {!['home','explore','saved','account'].includes(tab) && <section className="empty-state"><h1>Page not found</h1><p>Let’s get you back to something good.</p><a className="ui-button" href="#home">Go home <ArrowRight size={18}/></a></section>}
       </Page>
+      {tab === 'account' && userId && <CustomerInbox key={userId} userId={userId} />}
       <InstallApp visible={tab === 'account'}/>
       <footer className="page-footer"><span>Sample experiences from Luma</span></footer>
     </main>

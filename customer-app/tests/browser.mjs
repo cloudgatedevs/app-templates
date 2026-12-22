@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
+import { checkCustomerNotifications } from './customer-notifications.mjs';
 
 const manifest = JSON.parse(await readFile('template.json', 'utf8'));
 const mobile = manifest.templateType === 'customer-app';
@@ -107,6 +108,7 @@ try {
   await build({ logLevel:'warn', envDir:testRoot, build:testBuild });
   for (const key of configuredKeys) delete process.env[key];
   server = await preview({ envDir:testRoot, build:testBuild, preview:{host:'127.0.0.1',port,strictPort:true} });
+  await checkCustomerNotifications(browser, origin, token);
   const context = await browser.newContext({ serviceWorkers:'block', viewport:{width:390,height:844} });
   let owner = false, linked = false, toolReads = 0, builderOpens = 0;
   const messages = [{id:'1',senderPersonId:0,content:'How can I help?'}];

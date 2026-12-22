@@ -91,6 +91,15 @@
   .account-card .ui-button { margin-top: 24px; }
   .account-card .connection-note { @apply rounded-lg bg-soft p-4; margin-top: 20px; }
   .account-error { @apply text-sm; color: #b42318; margin-top: 20px; }
+  .customer-inbox { @apply rounded-xl border border-line bg-white; max-width: 560px; padding: 18px 24px 24px; margin-top: 20px; overflow-wrap: anywhere; }
+  .customer-inbox h2 { @apply font-bold text-lg; letter-spacing: -.03em; }
+  .customer-inbox article { @apply border-t border-line py-4; }
+  .customer-inbox article h3 { @apply mt-2 font-bold text-base; }
+  .customer-inbox p:not(.account-error), .customer-inbox time { @apply text-muted; }
+  .customer-inbox p { @apply text-sm mt-2; line-height: 1.65; }
+  .customer-inbox p + .ui-button { margin-top: 14px; }
+  .inbox-alerts { @apply rounded-lg bg-soft p-4 mt-4; }
+  .inbox-alerts h3 { @apply flex items-center gap-2 font-bold text-sm; }
   .install-card { @apply rounded-xl border border-line; max-width: 560px; padding: 24px; margin-top: 20px; }
   .install-card[hidden] { display: none; }
   .install-card h2 { @apply font-bold text-lg; letter-spacing: -.03em; }

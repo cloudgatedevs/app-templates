@@ -13,7 +13,8 @@ can start from scratch and use any suitable SDK.
 | --- | --- | --- | --- |
 | [Business Workspace](react-template/) | Staff and operators | Sign-in, workspace navigation, people, media, branding and notifications | Business SDK |
 | [Business App](business-app/) | Customers or operators, with separate management | Public/app pages, protected customer requests, a separate management area and selected SDK modules | Business SDK |
-| [Customer App](customer-app/) | Customers and members | Mobile navigation, browsing, accounts, PWA install and offline fallback | Lightweight App SDK |
+| [Customer App](customer-app/) | Customers and members | Explore activities, manage an account, read the inbox and opt in to browser alerts | Lightweight App SDK |
+| [Field Notes](field-notes/) | Readers and members | Installable React edition of the Flutter reading demo with saved notes, themes, an inbox and optional browser alerts | Lightweight App SDK |
 | [Website](website/) | Public visitors | Portfolio/business pages, projects, contact connection point and separate owner access | Lightweight App SDK |
 
 The types belong to **Business** (Workspace or App), **Customer App** and
@@ -21,8 +22,14 @@ The types belong to **Business** (Workspace or App), **Customer App** and
 a customer or operator experience with a separate protected management area; its main
 interface may be public or require sign-in. Both use the same business SDK.
 
-App Store products are complete domain apps with workflows/data. These four starters
+App Store products are complete domain apps with workflows/data. These five starters
 are foundations; choosing one does not install a shop, booking system or LMS.
+
+## Installable React web apps
+
+Choose **Customer App** for a catalogue or **Field Notes** for a reading app. Both use the regular Cloudgate web build and publish flow. Their service workers handle the offline fallback and generic browser alerts. Sign in to read messages in Profile. For delivery when the app is closed, configure Web Push on the API for the published hostname and opt in on the device. See [Customer App setup](customer-app/README.md#customer-inbox-and-optional-web-push).
+
+Each template is copied independently. Keep the two copies of `src/services/webPush.js` in sync. The catalogue tests check this and verify that each template ships its own manifest and icons.
 
 ## SSO integration starters
 
@@ -43,7 +50,7 @@ their configured backend accepts the request.
 
 ## Owner access
 
-The two lightweight templates show no Cloudgate bar to visitors. Owners visit
+The lightweight templates show no Cloudgate bar to visitors. Owners visit
 `/backoffice`, use hosted login, and return to the public site with owner tools.
 Customers can sign in without gaining these controls. Building and agents require
 explicit permissions and a linked Cloudgate account. The Customer App's own mobile
@@ -55,7 +62,7 @@ Each product starter folder is self-contained: copy `.env.example` to `.env`, co
 settings, then run `npm ci`, `npm run dev` and `npm run build`. Static hosting must
 serve `index.html` for routes including `/backoffice`. Do not put secrets in VITE values.
 Run `npm test` after installing Playwright Chromium (`npx playwright install chromium`).
-Website and Customer App also accept `PLAYWRIGHT_CHANNEL=chrome`. Business App
+Website, Field Notes and Customer App also accept `PLAYWRIGHT_CHANNEL=chrome`. Business App
 uses Chrome by default. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's
 Chromium build. Business Workspace accepts `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
 and supports a focused smoke test with `CLOUDGATE_TEST_FOCUSED=true node tests/backoffice.browser.mjs`.
@@ -64,8 +71,8 @@ template folder to refresh its tracked desktop and mobile previews. For Business
 Workspace, also enable the focused smoke mode.
 
 `npm run dev:sdk` uses the sibling `client-react` checkout for both business starters and
-`client-react-app` for Customer App and Website. All four product templates use Tailwind CSS 3;
-each owns its Tailwind configuration, and both business templates use the business SDK preset.
+`client-react-app` for Customer App, Field Notes and Website. All five product templates use Tailwind CSS 3.
+Each owns its Tailwind configuration, and both business templates use the business SDK preset.
 Normal dev/build use the installed npm package. Tests cover actual package artifacts,
 public/customer/owner access, login return, account linking, agents and builder launch.
 

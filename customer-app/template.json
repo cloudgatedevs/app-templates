@@ -1,11 +1,11 @@
 {
   "id": "customer-app",
   "name": "Customer App",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "folder": "customer-app",
   "templateType": "customer-app",
   "audience": "Customers and members, especially on mobile",
-  "description": "A mobile-first customer experience with exploration, account access and an installable PWA foundation.",
+  "description": "An installable web app for customers with mobile navigation, a signed-in inbox and optional Web Push alerts.",
   "useCases": [
     "Member apps",
     "Customer portals",
@@ -15,17 +15,19 @@
   "features": [
     "Mobile navigation and responsive screens",
     "Browse, filter and detail views",
-    "Hosted account sign-in",
-    "PWA install and offline fallback"
+    "Hosted account sign-in and customer notification inbox",
+    "Installable progressive web app (PWA) with an offline fallback"
   ],
   "optionalFeatures": [
+    "Web Push alerts for customers who opt in on supported browsers",
     "Agents and AI building for authorized owners",
     "Domain workflows and data",
     "Additional pages and styling"
   ],
   "requirements": [
     "Cloudgate project for connected features",
-    "Backend workflows for forms or transactions"
+    "Backend workflows for forms or transactions",
+    "For Web Push, use HTTPS and configure Cloudgate Web Push for the app’s host, tenant and environment"
   ],
   "sdkPackage": "@cloudgatedevs/cloudgate-app",
   "ownerAccess": "Visitors see no Cloudgate bar. Owners sign in at /backoffice, return to the public site and see owner tools. Customer sign-in alone does not grant owner tools.",
@@ -38,7 +40,9 @@
     "react",
     "lightweight",
     "mobile",
-    "pwa"
+    "pwa",
+    "web-push",
+    "notifications"
   ],
   "configSetup": {
     "kind": "vite-env",

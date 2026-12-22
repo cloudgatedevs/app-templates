@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { registerWorker } from './services/cloudgate';
 export function InstallApp({ visible = true }) {
   const [prompt, setPrompt] = useState(null), [waiting, setWaiting] = useState(null), [installed, setInstalled] = useState(false);
   useEffect(() => {
@@ -6,7 +7,7 @@ export function InstallApp({ visible = true }) {
     const done = () => { setPrompt(null); setInstalled(true); };
     window.addEventListener('beforeinstallprompt', install); window.addEventListener('appinstalled', done);
     let active = true;
-    if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').then(registration => {
+    registerWorker?.().then(registration => {
       if (!active) return;
       if (registration.waiting) setWaiting(registration.waiting);
       registration.addEventListener('updatefound', () => { const worker = registration.installing; worker?.addEventListener('statechange', () => { if (active && worker.state === 'installed' && navigator.serviceWorker.controller) setWaiting(worker); }); });
