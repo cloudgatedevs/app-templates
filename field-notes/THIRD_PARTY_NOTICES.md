@@ -15,5 +15,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 # Other assets
 
 DM Sans and DM Serif Display are bundled with their SIL Open Font Licenses in public/fonts.
-Phosphor Icons and Motion: MIT; license texts distributed with the npm packages.
+Phosphor Icons is distributed under the MIT license included with its npm package.
 Cloudgate favicon: existing Cloudgate brand asset, copied from the Cloudgate React application.

@@ -1,8 +1,8 @@
-# Field Notes
+# Field Notes Starter
 
-A standalone React and Vite reading app. Open an illustrated prompt in Explore, bookmark it and return to it in Saved. Bookmarks and theme preferences stay in this browser, shared by anyone using the same browser profile. If storage is unavailable, they last for the current visit.
+A React and Vite starter with one public reading page and a separate Profile page. Readers can open the sample without an account. Profile connects to Cloudgate for sign-in, inbox messages and optional browser alerts.
 
-The alarm button schedules one reminder inside the current tab. A new time replaces the old one. The tab must remain open, and the browser may delay timers in the background. Reloading or closing the tab clears the timer. Cloudgate inbox alerts have a separate opt-in.
+For the collection with saved notes, themes and reading reminders, choose [Field Notes in the App Store](https://github.com/cloudgatedevs/apps/tree/main/field-notes).
 
 ## Run the public demo
 
@@ -13,7 +13,13 @@ npm ci
 npm run dev
 ```
 
-No account is needed to read the included notes. Edit the prompts, colours and SVG landscapes in `src/Notes.jsx`. The light and dark palettes live in `src/styles.css`. Font licences are bundled under `public/fonts`.
+## Make it yours
+
+1. Edit `src/note.js` to replace the title, activity and paragraphs.
+2. Drop your illustration into `public/` and set `image` and `imageAlt` in the same file.
+3. Adjust the colours in `src/styles.css`. Set the app name and icons in `index.html`, `public/manifest.webmanifest` and the React header and install prompt.
+
+The reading page lives at `/#note`. Keep `/#account` for Profile so notification clicks return to the inbox. Font licences are bundled under `public/fonts`.
 
 ## Build and install
 

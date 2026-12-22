@@ -3,6 +3,7 @@ import { readFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { note as sample } from '../src/note.js';
 import { build, preview } from 'vite';
 import { checkCustomerNotifications } from './customer-notifications.mjs';
 
@@ -24,40 +25,40 @@ try {
   page.setDefaultTimeout(8000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
+  const note = page.locator('main article');
+  const title = note.getByRole('heading', { level: 1, name: sample.title, exact: true });
+  const brand = page.getByRole('link', { name: 'Field Notes', exact: true });
+  const profile = page.getByRole('link', { name: 'Profile', exact: true });
+  const install = page.getByRole('heading', { name: 'Install Field Notes', exact: true });
   for (const [size,width,height] of [['desktop',1440,1000],['tablet',768,1000],['mobile',390,844],['small',320,740]]) {
     await page.setViewportSize({ width,height }); await page.goto(origin);
-    await page.locator('h1').waitFor();
-
+    await title.waitFor();
+    assert.deepEqual(await note.locator('p:not(.activity)').allTextContents(), sample.paragraphs);
+    await note.locator('img').evaluate(image => image.decode());
+    assert.equal(await note.count(), 1, size + ' displays one inline note');
+    assert.equal(await page.getByRole('dialog').count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), size + ' fits the viewport');
-    assert.equal(await page.locator('.shelf article').count(), 3);
     if (process.env.CLOUDGATE_CAPTURE_PREVIEWS === 'true' && (size === 'desktop' || size === 'mobile')) {
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: 'preview-' + size + '.png', animations: 'disabled' });
     }
   }
-  const button = name => page.getByRole('button', { name, exact: true });
-  await button('First light').click();
-  await page.getByText(/Choose a familiar corner/).waitFor();
-  await page.getByRole('dialog').getByRole('button', { name: 'Save First light' }).click();
-  await page.keyboard.press('Escape');
-  await button('Remove First light').waitFor();
-  await button('Use dark theme').click();
-  await page.getByRole('link', { name: 'Saved', exact: true }).click();
-  await page.getByRole('heading', { name: 'Saved notes' }).waitFor();
-  await page.reload();
-  await button('Use light theme').click();
-  await button('Remove First light').click();
-  await page.getByText('Save a note for later').waitFor();
-  await button('Reading reminder').click();
-  await button('In 10 minutes').click();
-  await page.getByText(/Reminder set for/).waitFor();
-  await button('Cancel reminder').click();
-  await page.getByText('No reminder set.').waitFor();
-  await page.keyboard.press('Escape');
-  await page.getByRole('link', { name: 'Profile' }).click();
-  await page.getByText('Install Field Notes').waitFor();
+  assert.equal(await brand.getAttribute('href'), '#note');
+  assert.equal(await profile.getAttribute('href'), '#account');
+  await profile.click();
+  await install.waitFor();
+  assert.equal(page.url(), origin + '/#account');
+  await title.waitFor({ state: 'hidden' });
+  await brand.click();
+  await title.waitFor();
+  assert.equal(page.url(), origin + '/#note');
+  await install.waitFor({ state: 'hidden' });
+  await page.goBack();
+  await install.waitFor();
+  assert.equal(page.url(), origin + '/#account');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.reload();
+  await install.waitFor();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.context().setOffline(true);
   await page.goto(origin + '/offline-check');
@@ -133,7 +134,11 @@ try {
   await userPage.getByRole('dialog',{name:'Developer workspace',exact:true}).waitFor({state:'hidden'}); assert.equal(builderOpens,1);
   assert.ok(await userPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Owner controls fit the mobile template');
   assert.equal(await ownerBar.getByRole('button',{name:'Developer workspace',exact:true}).isVisible(),true);
-  if (mobile) { const publicNav = await userPage.locator('.bottom-nav').boundingBox(); const tools = await ownerBar.boundingBox(); assert.ok(publicNav.y + publicNav.height <= tools.y + 1, 'Customer navigation stays above owner controls'); }
+  if (mobile) {
+    const profileLink = await userPage.getByRole('link', { name: 'Profile', exact: true }).boundingBox();
+    const tools = await ownerBar.boundingBox();
+    assert.ok(profileLink && tools && profileLink.y + profileLink.height <= tools.y + 1, 'Profile stays above owner controls');
+  }
   await userPage.screenshot({path:join(testRoot,'owner-tools.png'),animations:'disabled'});
   await userPage.getByRole('button',{name:'My account: Alex',exact:true}).click();
   await userPage.getByRole('menuitem',{name:'Sign out',exact:true}).click(); await ownerBar.waitFor({state:'hidden'});

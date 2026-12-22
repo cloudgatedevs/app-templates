@@ -214,22 +214,21 @@
     },
     {
       "id": "field-notes",
-      "name": "Field Notes",
-      "version": "1.0.0",
+      "name": "Field Notes Starter",
+      "version": "1.1.0",
       "folder": "field-notes",
       "templateType": "customer-app",
-      "audience": "Customers and members, especially on mobile",
-      "description": "An installable mobile reading app with illustrated prompts, saved notes, a customer inbox and optional Web Push alerts.",
+      "audience": "Readers and members",
+      "description": "Start a reading app with one editable illustrated note, a profile and an inbox. Readers can install it and opt in to Web Push.",
       "useCases": [
-        "Reading collections",
-        "Nature guides",
-        "Daily activities"
+        "Reading prompts",
+        "Short guides",
+        "Daily reflections"
       ],
       "features": [
-        "Illustrated reading prompts and device bookmarks",
-        "Light and dark themes with accessible mobile navigation",
-        "Hosted sign-in, customer inbox and opt-in Web Push alerts",
-        "Installable progressive web app (PWA) with an offline fallback"
+        "One reading page with replaceable text and artwork",
+        "Hosted sign-in and a customer inbox in Profile",
+        "Installable progressive web app with an offline fallback"
       ],
       "optionalFeatures": [
         "Web Push alerts for customers who opt in on supported browsers",
@@ -238,8 +237,7 @@
         "Additional pages and styling"
       ],
       "requirements": [
-        "Cloudgate project for connected features",
-        "Backend workflows for forms or transactions",
+        "Cloudgate project for sign-in and the inbox",
         "For Web Push, use HTTPS and configure Cloudgate Web Push for the app’s host, tenant and environment"
       ],
       "sdkPackage": "@cloudgatedevs/cloudgate-app",
@@ -255,7 +253,9 @@
         "mobile",
         "pwa",
         "web-push",
-        "notifications"
+        "notifications",
+        "reading",
+        "starter"
       ],
       "configSetup": {
         "kind": "vite-env",
